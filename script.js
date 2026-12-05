@@ -5,6 +5,22 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const WHATSAPP_NUMBER = "5535920021388";
 const DEFAULT_DRINKS_BANNER_SRC = "bebidas-fundo-azul.jpg";
 
+const DEFAULT_BASKET_CONFIG = {
+  enableDelivery: true,
+  enablePickup: true,
+  enablePix: true,
+  enableCash: true,
+  enableCard: true,
+  creditCashFeePercent: 3.69,
+  debitFeePercent: 1.79,
+  installments: [
+    { times: 2, interestPercent: 5.99 },
+    { times: 3, interestPercent: 7.99 },
+    { times: 4, interestPercent: 9.99 },
+    { times: 6, interestPercent: 12.99 }
+  ]
+};
+
 const DEFAULT_FOOTER_SETTINGS = {
   heroBannerImage: "",
   heroBannerTitle: "",
@@ -104,11 +120,13 @@ let coupons = [];
 let couponBanner = { ...DEFAULT_COUPON_BANNER };
 let teams = DEFAULT_TEAMS_NAMES.map((name, idx) => ({ id: idx + 1, name, image: "" }));
 let teamPromo = { ...DEFAULT_TEAM_PROMO };
+let basketConfig = JSON.parse(JSON.stringify(DEFAULT_BASKET_CONFIG));
 
 let cart = [];
 let appliedCouponCode = "";
 let activeCategory = "Todos";
 let activeSubcategory = "Todas";
+let fulfillmentMode = "delivery";
 
 function normalizeSubcatList(list, fallbackList) {
   const source = Array.isArray(list) && list.length ? list : fallbackList;
@@ -207,6 +225,18 @@ async function loadStoreData() {
         };
       }
 
+      if (cfgMap.basketConfig) {
+        basketConfig = {
+          ...DEFAULT_BASKET_CONFIG,
+          ...cfgMap.basketConfig,
+          creditCashFeePercent: Number(cfgMap.basketConfig.creditCashFeePercent ?? DEFAULT_BASKET_CONFIG.creditCashFeePercent),
+          debitFeePercent: Number(cfgMap.basketConfig.debitFeePercent ?? DEFAULT_BASKET_CONFIG.debitFeePercent),
+          installments: Array.isArray(cfgMap.basketConfig.installments) && cfgMap.basketConfig.installments.length
+            ? cfgMap.basketConfig.installments
+            : DEFAULT_BASKET_CONFIG.installments
+        };
+      }
+
       if (typeof cfgMap.brandLogoUrl === "string") brandLogoUrl = cfgMap.brandLogoUrl;
       if (typeof cfgMap.footerBwLogoUrl === "string") footerBwLogoUrl = cfgMap.footerBwLogoUrl;
     }
@@ -217,6 +247,133 @@ async function loadStoreData() {
 
 function formatBRL(val) {
   return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function openBasketDrawer() {
+  document.getElementById("basketDrawerBackdrop").classList.add("open");
+}
+
+function closeBasketDrawer() {
+  document.getElementById("basketDrawerBackdrop").classList.remove("open");
+}
+
+function syncBasketControlsWithConfig() {
+  const btnDel = document.getElementById("btnFulfillmentDelivery");
+  const btnPick = document.getElementById("btnFulfillmentPickup");
+  btnDel.style.display = basketConfig.enableDelivery ? "inline-flex" : "none";
+  btnPick.style.display = basketConfig.enablePickup ? "inline-flex" : "none";
+
+  if (fulfillmentMode === "delivery" && !basketConfig.enableDelivery && basketConfig.enablePickup) {
+    fulfillmentMode = "pickup";
+  } else if (fulfillmentMode === "pickup" && !basketConfig.enablePickup && basketConfig.enableDelivery) {
+    fulfillmentMode = "delivery";
+  }
+  applyFulfillmentModeUI();
+
+  const paySelect = document.getElementById("paymentMethod");
+  const availableMethods = [];
+  if (basketConfig.enablePix) availableMethods.push({ val: "PIX", label: "PIX" });
+  if (basketConfig.enableCash) availableMethods.push({ val: "Dinheiro", label: "Dinheiro" });
+  if (basketConfig.enableCard) availableMethods.push({ val: "Cartão", label: "Cartão" });
+  if (!availableMethods.length) availableMethods.push({ val: "PIX", label: "PIX" });
+
+  const prevVal = paySelect.value;
+  paySelect.innerHTML = availableMethods.map(m => `<option value="${m.val}">${m.label}</option>`).join("");
+  if (availableMethods.some(m => m.val === prevVal)) {
+    paySelect.value = prevVal;
+  }
+
+  const cardSubSelect = document.getElementById("cardSubType");
+  cardSubSelect.innerHTML = `
+    <option value="debit">Débito (+${Number(basketConfig.debitFeePercent || 0).toFixed(2).replace(".", ",")}%)</option>
+    <option value="credit_cash">Crédito à vista (+${Number(basketConfig.creditCashFeePercent || 0).toFixed(2).replace(".", ",")}%)</option>
+    <option value="credit_installments">Crédito parcelado</option>
+  `;
+
+  const instSelect = document.getElementById("cardInstallmentsSelect");
+  const instList = Array.isArray(basketConfig.installments) ? basketConfig.installments : [];
+  instSelect.innerHTML = instList
+    .map(ins => `${Number(ins.times)}x (+${Number(ins.interestPercent || 0).toFixed(2).replace(".", ",")}%)`)
+    .map((label, idx) => `<option value="${idx}">${label}</option>`)
+    .join("");
+
+  handlePaymentMethodChange();
+}
+
+function setFulfillmentMode(mode) {
+  fulfillmentMode = mode;
+  applyFulfillmentModeUI();
+  renderCart();
+}
+
+function applyFulfillmentModeUI() {
+  const btnDel = document.getElementById("btnFulfillmentDelivery");
+  const btnPick = document.getElementById("btnFulfillmentPickup");
+  const addrWrap = document.getElementById("addressFieldWrap");
+
+  btnDel.classList.toggle("active", fulfillmentMode === "delivery");
+  btnPick.classList.toggle("active", fulfillmentMode === "pickup");
+  addrWrap.style.display = fulfillmentMode === "delivery" ? "block" : "none";
+}
+
+function handlePaymentMethodChange() {
+  const method = document.getElementById("paymentMethod").value;
+  document.getElementById("trocoWrap").style.display = method === "Dinheiro" ? "block" : "none";
+  document.getElementById("cardOptionsWrap").style.display = method === "Cartão" ? "grid" : "none";
+  handleCardSubTypeChange();
+}
+
+function handleCardSubTypeChange() {
+  const method = document.getElementById("paymentMethod").value;
+  const subType = document.getElementById("cardSubType").value;
+  const hasInstallments = method === "Cartão" && subType === "credit_installments" && Array.isArray(basketConfig.installments) && basketConfig.installments.length > 0;
+  document.getElementById("installmentSelectWrap").style.display = hasInstallments ? "block" : "none";
+  renderCart();
+}
+
+function calculateCardFeeAndDetails(amountAfterDiscounts) {
+  const method = document.getElementById("paymentMethod").value;
+  if (method !== "Cartão" || amountAfterDiscounts <= 0) {
+    return { feeAmount: 0, feeLabel: "", paymentSummary: method, installmentInfo: null };
+  }
+
+  const subType = document.getElementById("cardSubType").value;
+  if (subType === "debit") {
+    const pct = Number(basketConfig.debitFeePercent || 0);
+    const feeAmount = (amountAfterDiscounts * pct) / 100;
+    return {
+      feeAmount,
+      feeLabel: `Débito ${pct.toFixed(2).replace(".", ",")}%`,
+      paymentSummary: `Cartão — Débito (+${pct.toFixed(2).replace(".", ",")}%)`,
+      installmentInfo: null
+    };
+  }
+
+  if (subType === "credit_installments") {
+    const instList = basketConfig.installments || [];
+    const idx = Number(document.getElementById("cardInstallmentsSelect").value || 0);
+    const chosen = instList[idx] || instList[0] || { times: 2, interestPercent: 0 };
+    const times = Math.max(1, Number(chosen.times || 2));
+    const pct = Number(chosen.interestPercent || 0);
+    const feeAmount = (amountAfterDiscounts * pct) / 100;
+    const totalWithFee = amountAfterDiscounts + feeAmount;
+    const perInstallment = totalWithFee / times;
+    return {
+      feeAmount,
+      feeLabel: `${times}x (${pct.toFixed(2).replace(".", ",")}% juros)`,
+      paymentSummary: `Cartão — Crédito ${times}x de ${formatBRL(perInstallment)} (${pct.toFixed(2).replace(".", ",")}% juros)`,
+      installmentInfo: { times, pct, perInstallment }
+    };
+  }
+
+  const pct = Number(basketConfig.creditCashFeePercent || 0);
+  const feeAmount = (amountAfterDiscounts * pct) / 100;
+  return {
+    feeAmount,
+    feeLabel: `Crédito à vista ${pct.toFixed(2).replace(".", ",")}%`,
+    paymentSummary: `Cartão — Crédito à vista (+${pct.toFixed(2).replace(".", ",")}%)`,
+    installmentInfo: null
+  };
 }
 
 function applyBrandLogo() {
@@ -736,10 +893,15 @@ function renderCart() {
 
   const selectedTeam = document.getElementById("favoriteTeamSelect").value;
   const teamCalc = calculateTeamDiscount(selectedTeam, afterCoupon);
-  const finalTotal = Math.max(0, afterCoupon - teamCalc.discount);
+  const afterDiscounts = Math.max(0, afterCoupon - teamCalc.discount);
 
+  const cardCalc = calculateCardFeeAndDetails(afterDiscounts);
+  const finalTotal = Math.max(0, afterDiscounts + cardCalc.feeAmount);
+
+  document.getElementById("basketFloatCount").textContent = String(totalUnits);
   document.getElementById("cartCountBadge").textContent = `${totalUnits} ${totalUnits === 1 ? "item" : "itens"}`;
   document.getElementById("cartSubtotal").textContent = formatBRL(subtotalValue);
+  document.getElementById("cartFulfillmentLabel").textContent = fulfillmentMode === "pickup" ? "Retirada Grátis" : "Entrega";
 
   const discountRow = document.getElementById("cartDiscountRow");
   const btnRemoveCoupon = document.getElementById("btnRemoveCoupon");
@@ -770,10 +932,19 @@ function renderCart() {
     teamDiscountRow.style.display = "none";
   }
 
+  const cardFeeRow = document.getElementById("cartCardFeeRow");
+  if (cardCalc.feeAmount > 0) {
+    cardFeeRow.style.display = "flex";
+    document.getElementById("cartCardFeeLabel").textContent = cardCalc.feeLabel;
+    document.getElementById("cartCardFeeValue").textContent = `+ ${formatBRL(cardCalc.feeAmount)}`;
+  } else {
+    cardFeeRow.style.display = "none";
+  }
+
   document.getElementById("cartTotal").textContent = formatBRL(finalTotal);
 
   if (!cart.length) {
-    container.innerHTML = `<div class="empty">Seu carrinho está vazio.</div>`;
+    container.innerHTML = `<div class="empty">Sua cestinha está vazia.</div>`;
     return;
   }
 
@@ -793,32 +964,40 @@ function renderCart() {
 }
 
 function toggleTrocoField() {
-  const method = document.getElementById("paymentMethod").value;
-  document.getElementById("trocoWrap").style.display = method === "Dinheiro" ? "block" : "none";
+  handlePaymentMethodChange();
 }
 
 async function sendOrderToWhatsApp() {
-  if (!cart.length) return alert("Adicione pelo menos um produto ao carrinho antes de enviar.");
+  if (!cart.length) return alert("Adicione pelo menos um produto à cestinha antes de enviar.");
 
   const customerName = document.getElementById("customerName").value.trim();
-  const customerAddress = document.getElementById("customerAddress").value.trim();
-  const paymentMethod = document.getElementById("paymentMethod").value;
+  const customerAddressInput = document.getElementById("customerAddress").value.trim();
+  const customerAddress = fulfillmentMode === "pickup"
+    ? (customerAddressInput || "Retirada Grátis no balcão")
+    : customerAddressInput;
+  const paymentMethodBase = document.getElementById("paymentMethod").value;
   const trocoValue = document.getElementById("trocoValue").value.trim();
   const favoriteTeam = document.getElementById("favoriteTeamSelect").value;
 
-  if (!customerName || !customerAddress) {
-    return alert("Preencha o nome do cliente e o endereço de entrega.");
+  if (!customerName || (fulfillmentMode === "delivery" && !customerAddressInput)) {
+    return alert("Preencha o nome do cliente e o endereço de entrega (ou escolha Retirada Grátis).");
   }
 
   const subtotalValue = cart.reduce((acc, i) => acc + i.qty * i.price, 0);
   const couponCalc = calculateCouponDiscount(subtotalValue);
   const afterCoupon = Math.max(0, subtotalValue - couponCalc.discount);
   const teamCalc = calculateTeamDiscount(favoriteTeam, afterCoupon);
-  const finalTotal = Math.max(0, afterCoupon - teamCalc.discount);
+  const afterDiscounts = Math.max(0, afterCoupon - teamCalc.discount);
+  const cardCalc = calculateCardFeeAndDetails(afterDiscounts);
+  const finalTotal = Math.max(0, afterDiscounts + cardCalc.feeAmount);
 
-  const paymentLabel = paymentMethod === "Dinheiro" && trocoValue
-    ? `${paymentMethod} (Troco: ${trocoValue})`
-    : paymentMethod;
+  let paymentLabel = cardCalc.paymentSummary;
+  if (paymentMethodBase === "Dinheiro" && trocoValue) {
+    paymentLabel = `${paymentMethodBase} (Troco: ${trocoValue})`;
+  }
+  if (fulfillmentMode === "pickup") {
+    paymentLabel = `${paymentLabel} • Retirada Grátis`;
+  }
 
   const order = {
     id: "PB-" + String(Date.now()).slice(-5),
@@ -864,6 +1043,7 @@ async function sendOrderToWhatsApp() {
     `*NOVO PEDIDO — PLÁCIDO BEBIDAS*`,
     `Pedido: *#${order.id}*`,
     `Cliente: *${customerName}*`,
+    `Recebimento: *${fulfillmentMode === "pickup" ? "Retirada Grátis" : "Entrega"}*`,
     `Endereço: ${customerAddress}`,
     `Pagamento: *${paymentLabel}*`
   ];
@@ -889,6 +1069,10 @@ async function sendOrderToWhatsApp() {
     lines.push(`Desconto do time (*${favoriteTeam}*): -${formatBRL(teamCalc.discount)}`);
   }
 
+  if (cardCalc.feeAmount > 0) {
+    lines.push(`Taxa do cartão (${cardCalc.feeLabel}): +${formatBRL(cardCalc.feeAmount)}`);
+  }
+
   lines.push(``, `*Total: ${formatBRL(finalTotal)}*`);
 
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
@@ -906,6 +1090,7 @@ async function sendOrderToWhatsApp() {
 
 async function initStore() {
   await loadStoreData();
+  syncBasketControlsWithConfig();
   applyBrandLogo();
   renderCouponBannerOnStore();
   populateTeamSelect();

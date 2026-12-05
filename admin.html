@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plácido Bebidas — Painel de Controle</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .installments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+  </style>
 </head>
 <body>
 
@@ -54,8 +68,14 @@
       </div>
 
       <nav class="admin-tabs-bar" aria-label="Seções do painel de controle">
-        <button type="button" class="admin-tab-btn active" data-admin-tab="overview" onclick="switchAdminTab('overview')">
-          Resumo & Pedidos
+        <button type="button" class="admin-tab-btn active" data-admin-tab="summary" onclick="switchAdminTab('summary')">
+          Resumo
+        </button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="orders" onclick="switchAdminTab('orders')">
+          Pedidos
+        </button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="basket" onclick="switchAdminTab('basket')">
+          Cestinha & Pagamentos
         </button>
         <button type="button" class="admin-tab-btn" data-admin-tab="catalog" onclick="switchAdminTab('catalog')">
           Catálogo & Marcas
@@ -71,7 +91,8 @@
         </button>
       </nav>
 
-      <div class="admin-tab-panel active" id="adminTab-overview">
+      <!-- ABA RESUMO (EDITÁVEL A QUALQUER MOMENTO) -->
+      <div class="admin-tab-panel active" id="adminTab-summary">
         <div class="stats-grid">
           <div class="stat-box">
             <small>Faturamento em Pedidos</small>
@@ -88,6 +109,34 @@
           <div class="stat-box">
             <small>Produtos Ativos</small>
             <strong id="statProductsCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
+              <h3>Resumo da Loja (Editável a Qualquer Momento)</h3>
+              <small class="muted-text">Altere os destaques, avisos e observações operacionais sempre que precisar</small>
+            </div>
+          </div>
+
+          <div class="footer-admin-grid">
+            <div class="field">
+              <label for="summaryTitleInput">Título do Resumo</label>
+              <input type="text" id="summaryTitleInput" placeholder="Ex: Resumo Operacional do Dia" />
+            </div>
+            <div class="field">
+              <label for="summaryStatusInput">Status da Loja</label>
+              <input type="text" id="summaryStatusInput" placeholder="Ex: Aberto • Entrega Rápida & Retirada Grátis" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="summaryNotesInput">Anotações / Resumo Geral</label>
+              <textarea id="summaryNotesInput" rows="3" placeholder="Escreva aqui o resumo que você quer manter atualizado..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions" style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary" onclick="saveStoreSummary()">Salvar Resumo</button>
           </div>
         </div>
 
@@ -118,16 +167,6 @@
         <div class="admin-card">
           <div class="admin-header">
             <div>
-              <h3>Pedidos Recebidos</h3>
-              <small class="muted-text">Histórico salvo no banco de dados (inclui cupom, time e desconto do time)</small>
-            </div>
-          </div>
-          <div class="orders-list" id="ordersList"></div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
               <h3>Segurança & Senha de Acesso</h3>
               <small class="muted-text">Altere a senha usada para abrir o painel</small>
             </div>
@@ -152,6 +191,131 @@
         </div>
       </div>
 
+      <!-- ABA PEDIDOS SEPARADA -->
+      <div class="admin-tab-panel" id="adminTab-orders">
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
+              <h3>Pedidos Recebidos</h3>
+              <small class="muted-text">Exibição dedicada com produtos, nome do cliente, endereço e forma de pagamento</small>
+            </div>
+          </div>
+          <div class="orders-list" id="ordersList"></div>
+        </div>
+      </div>
+
+      <!-- ABA CESTINHA & PAGAMENTOS -->
+      <div class="admin-tab-panel" id="adminTab-basket">
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
+              <h3>Entrega ou Retirada Grátis</h3>
+              <small class="muted-text">Escolha quais opções de recebimento aparecem na cestinha do cliente</small>
+            </div>
+          </div>
+
+          <div class="footer-admin-grid">
+            <div class="field">
+              <label for="cfgEnableDelivery">Opção Entrega</label>
+              <select id="cfgEnableDelivery">
+                <option value="true">Ativada</option>
+                <option value="false">Desativada</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgEnablePickup">Opção Retirada Grátis</label>
+              <select id="cfgEnablePickup">
+                <option value="true">Ativada</option>
+                <option value="false">Desativada</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
+              <h3>Formas de Pagamento e Taxas do Cartão</h3>
+              <small class="muted-text">Padrão: 3,69% crédito à vista e 1,79% débito (editáveis a qualquer hora)</small>
+            </div>
+          </div>
+
+          <div class="footer-admin-grid">
+            <div class="field">
+              <label for="cfgEnablePix">PIX</label>
+              <select id="cfgEnablePix">
+                <option value="true">Ativado</option>
+                <option value="false">Desativado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgEnableCash">Dinheiro</label>
+              <select id="cfgEnableCash">
+                <option value="true">Ativado</option>
+                <option value="false">Desativado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgEnableCard">Cartão</label>
+              <select id="cfgEnableCard">
+                <option value="true">Ativado</option>
+                <option value="false">Desativado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgCreditCashFee">Taxa Crédito à Vista (%)</label>
+              <input type="number" id="cfgCreditCashFee" step="0.01" min="0" placeholder="3.69" />
+            </div>
+            <div class="field">
+              <label for="cfgDebitFee">Taxa Débito (%)</label>
+              <input type="number" id="cfgDebitFee" step="0.01" min="0" placeholder="1.79" />
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
+              <h3>Parcelas e Juros do Cartão</h3>
+              <small class="muted-text">Adicione quantas parcelas quiser e defina o percentual de juros de cada uma</small>
+            </div>
+          </div>
+
+          <div class="footer-admin-grid">
+            <div class="field">
+              <label for="newInstallmentTimes">Número de parcelas (ex: 2, 3, 5, 10)</label>
+              <input type="number" id="newInstallmentTimes" min="2" max="24" step="1" placeholder="Ex: 5" />
+            </div>
+            <div class="field">
+              <label for="newInstallmentInterest">Juros da parcela (%)</label>
+              <input type="number" id="newInstallmentInterest" min="0" step="0.01" placeholder="Ex: 8.50" />
+            </div>
+          </div>
+
+          <div class="form-actions" style="margin-top: 12px; margin-bottom: 16px;">
+            <button type="button" class="btn btn-primary" onclick="addInstallmentRule()">+ Adicionar Parcela e Juros</button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parcelas</th>
+                  <th>Juros (%)</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminInstallmentsTable"></tbody>
+            </table>
+          </div>
+
+          <div class="form-actions" style="margin-top: 18px;">
+            <button type="button" class="btn btn-primary" onclick="saveBasketAndPaymentSettings()">Salvar Cestinha & Pagamentos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEMAIS ABAS -->
       <div class="admin-tab-panel" id="adminTab-catalog">
         <div class="admin-card" id="subcatManagerCard">
           <div class="admin-header">

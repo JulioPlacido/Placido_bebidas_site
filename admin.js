@@ -6,6 +6,28 @@ const WHATSAPP_NUMBER = "5535920021388";
 const DEFAULT_ADMIN_PASSWORD = "placido123";
 const DEFAULT_DRINKS_BANNER_SRC = "bebidas-fundo-azul.jpg";
 
+const DEFAULT_BASKET_CONFIG = {
+  enableDelivery: true,
+  enablePickup: true,
+  enablePix: true,
+  enableCash: true,
+  enableCard: true,
+  creditCashFeePercent: 3.69,
+  debitFeePercent: 1.79,
+  installments: [
+    { times: 2, interestPercent: 5.99 },
+    { times: 3, interestPercent: 7.99 },
+    { times: 4, interestPercent: 9.99 },
+    { times: 6, interestPercent: 12.99 }
+  ]
+};
+
+const DEFAULT_STORE_SUMMARY = {
+  title: "Resumo Operacional da Loja",
+  status: "Ativo • Entrega & Retirada Grátis",
+  notes: ""
+};
+
 const DEFAULT_FOOTER_SETTINGS = {
   heroBannerImage: "",
   heroBannerTitle: "",
@@ -98,9 +120,11 @@ let coupons = [];
 let couponBanner = { ...DEFAULT_COUPON_BANNER };
 let teams = DEFAULT_TEAMS_NAMES.map((name, idx) => ({ id: idx + 1, name, image: "" }));
 let teamPromo = { ...DEFAULT_TEAM_PROMO };
+let basketConfig = JSON.parse(JSON.stringify(DEFAULT_BASKET_CONFIG));
+let storeSummary = { ...DEFAULT_STORE_SUMMARY };
 
 let isAdminUnlocked = false;
-let activeAdminTab = "overview";
+let activeAdminTab = "summary";
 let editingProductId = null;
 let editingSubcatOriginal = null;
 
@@ -271,6 +295,22 @@ async function loadAllFromSupabase() {
         };
       }
 
+      if (cfgMap.basketConfig) {
+        basketConfig = {
+          ...DEFAULT_BASKET_CONFIG,
+          ...cfgMap.basketConfig,
+          creditCashFeePercent: Number(cfgMap.basketConfig.creditCashFeePercent ?? DEFAULT_BASKET_CONFIG.creditCashFeePercent),
+          debitFeePercent: Number(cfgMap.basketConfig.debitFeePercent ?? DEFAULT_BASKET_CONFIG.debitFeePercent),
+          installments: Array.isArray(cfgMap.basketConfig.installments)
+            ? cfgMap.basketConfig.installments
+            : DEFAULT_BASKET_CONFIG.installments
+        };
+      }
+
+      if (cfgMap.storeSummary) {
+        storeSummary = { ...DEFAULT_STORE_SUMMARY, ...cfgMap.storeSummary };
+      }
+
       if (typeof cfgMap.brandLogoUrl === "string") brandLogoUrl = cfgMap.brandLogoUrl;
       if (typeof cfgMap.footerBwLogoUrl === "string") footerBwLogoUrl = cfgMap.footerBwLogoUrl;
       if (typeof cfgMap.adminPassword === "string" && cfgMap.adminPassword) {
@@ -344,6 +384,116 @@ async function changeAdminPassword() {
   document.getElementById("newPassInput").value = "";
   document.getElementById("confirmPassInput").value = "";
   alert("Senha atualizada com sucesso!");
+}
+
+function populateStoreSummaryInputs() {
+  document.getElementById("summaryTitleInput").value = storeSummary.title || "";
+  document.getElementById("summaryStatusInput").value = storeSummary.status || "";
+  document.getElementById("summaryNotesInput").value = storeSummary.notes || "";
+}
+
+async function saveStoreSummary() {
+  storeSummary = {
+    title: document.getElementById("summaryTitleInput").value.trim() || DEFAULT_STORE_SUMMARY.title,
+    status: document.getElementById("summaryStatusInput").value.trim() || DEFAULT_STORE_SUMMARY.status,
+    notes: document.getElementById("summaryNotesInput").value.trim()
+  };
+  await saveConfigKey("storeSummary", storeSummary);
+  alert("Resumo salvo com sucesso!");
+}
+
+function populateBasketAdminInputs() {
+  document.getElementById("cfgEnableDelivery").value = basketConfig.enableDelivery ? "true" : "false";
+  document.getElementById("cfgEnablePickup").value = basketConfig.enablePickup ? "true" : "false";
+  document.getElementById("cfgEnablePix").value = basketConfig.enablePix ? "true" : "false";
+  document.getElementById("cfgEnableCash").value = basketConfig.enableCash ? "true" : "false";
+  document.getElementById("cfgEnableCard").value = basketConfig.enableCard ? "true" : "false";
+  document.getElementById("cfgCreditCashFee").value = Number(basketConfig.creditCashFeePercent ?? 3.69);
+  document.getElementById("cfgDebitFee").value = Number(basketConfig.debitFeePercent ?? 1.79);
+  renderInstallmentsTable();
+}
+
+function renderInstallmentsTable() {
+  const tbody = document.getElementById("adminInstallmentsTable");
+  if (!tbody) return;
+  const list = Array.isArray(basketConfig.installments) ? basketConfig.installments : [];
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="3" class="muted-text">Nenhuma parcela adicionada ainda.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((ins, idx) => `
+    <tr>
+      <td><strong>${Number(ins.times)}x</strong></td>
+      <td>${Number(ins.interestPercent || 0).toFixed(2).replace(".", ",")}%</td>
+      <td>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeInstallmentRule(${idx})">Excluir</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function addInstallmentRule() {
+  const times = parseInt(document.getElementById("newInstallmentTimes").value, 10);
+  const interestPercent = parseFloat(document.getElementById("newInstallmentInterest").value);
+
+  if (!Number.isFinite(times) || times < 2) {
+    return alert("Informe um número de parcelas a partir de 2x.");
+  }
+  if (!Number.isFinite(interestPercent) || interestPercent < 0) {
+    return alert("Informe o percentual de juros (0 ou maior).");
+  }
+
+  const current = Array.isArray(basketConfig.installments) ? [...basketConfig.installments] : [];
+  const filtered = current.filter(item => Number(item.times) !== times);
+  filtered.push({ times, interestPercent });
+  filtered.sort((a, b) => Number(a.times) - Number(b.times));
+
+  basketConfig.installments = filtered;
+  document.getElementById("newInstallmentTimes").value = "";
+  document.getElementById("newInstallmentInterest").value = "";
+  renderInstallmentsTable();
+}
+
+function removeInstallmentRule(index) {
+  const current = Array.isArray(basketConfig.installments) ? [...basketConfig.installments] : [];
+  current.splice(index, 1);
+  basketConfig.installments = current;
+  renderInstallmentsTable();
+}
+
+async function saveBasketAndPaymentSettings() {
+  const enableDelivery = document.getElementById("cfgEnableDelivery").value === "true";
+  const enablePickup = document.getElementById("cfgEnablePickup").value === "true";
+  const enablePix = document.getElementById("cfgEnablePix").value === "true";
+  const enableCash = document.getElementById("cfgEnableCash").value === "true";
+  const enableCard = document.getElementById("cfgEnableCard").value === "true";
+
+  if (!enableDelivery && !enablePickup) {
+    return alert("Ative pelo menos uma opção de recebimento: Entrega ou Retirada Grátis.");
+  }
+  if (!enablePix && !enableCash && !enableCard) {
+    return alert("Ative pelo menos uma forma de pagamento.");
+  }
+
+  const creditCashFeePercent = Math.max(0, parseFloat(document.getElementById("cfgCreditCashFee").value) || 0);
+  const debitFeePercent = Math.max(0, parseFloat(document.getElementById("cfgDebitFee").value) || 0);
+
+  basketConfig = {
+    ...basketConfig,
+    enableDelivery,
+    enablePickup,
+    enablePix,
+    enableCash,
+    enableCard,
+    creditCashFeePercent,
+    debitFeePercent,
+    installments: Array.isArray(basketConfig.installments) ? basketConfig.installments : []
+  };
+
+  await saveConfigKey("basketConfig", basketConfig);
+  alert("Configurações da cestinha e formas de pagamento salvas!");
 }
 
 function applyBrandLogo() {
@@ -1174,6 +1324,8 @@ function renderSalesCharts() {
 
 function renderAdmin() {
   applyBrandLogo();
+  populateStoreSummaryInputs();
+  populateBasketAdminInputs();
   populateFooterAdminInputs();
   populateSubcatAdminSelects(document.getElementById("subcatParentSelect").value || "Cervejas");
   renderCouponsTable();
@@ -1197,20 +1349,21 @@ function renderAdmin() {
     ordersEl.innerHTML = orders.map(o => `
       <div class="order-card">
         <div>
-          <strong>#${o.id} • ${o.customerName}</strong>
+          <strong>Pedido #${o.id}</strong>
           <p>${o.date}</p>
+          <p><strong>Cliente:</strong> ${o.customerName}</p>
           <p><strong>Endereço:</strong> ${o.customerAddress}</p>
-          ${o.favoriteTeam ? `<p><strong>Time:</strong> ${o.favoriteTeam}</p>` : ""}
+          <p><strong>Forma de pagamento:</strong> ${o.paymentMethod}</p>
         </div>
         <div>
-          <strong>Pedido:</strong>
-          ${o.items.map(i => {
+          <strong>Produtos:</strong>
+          ${(o.items || []).map(i => {
             const meta = [i.subcategory, i.size].filter(Boolean).join(", ");
-            return `<p>${i.qty}x ${i.name} [${i.optionName}]${meta ? ` (${meta})` : ""} — ${formatBRL(i.qty * i.price)}</p>`;
+            return `<p>• ${i.qty}x ${i.name} [${i.optionName}]${meta ? ` (${meta})` : ""} — ${formatBRL(i.qty * i.price)}</p>`;
           }).join("")}
         </div>
         <div>
-          <p><strong>Pagamento:</strong> ${o.paymentMethod}</p>
+          ${o.favoriteTeam ? `<p><strong>Time:</strong> ${o.favoriteTeam}</p>` : ""}
           ${o.couponCode ? `<p><strong>Cupom:</strong> ${o.couponCode} (-${formatBRL(o.discount || 0)})</p>` : ""}
           ${o.teamDiscount > 0 ? `<p><strong>Desconto do time:</strong> -${formatBRL(o.teamDiscount)}</p>` : ""}
           <p style="margin-top: 6px; font-size: 1rem; color: var(--success);"><strong>Total: ${formatBRL(o.total)}</strong></p>
@@ -1262,7 +1415,7 @@ function resendOrder(orderId) {
   if (o.favoriteTeam) lines.push(`Time do coração: *${o.favoriteTeam}*`);
   lines.push(
     ``,
-    ...o.items.map(i => {
+    ...(o.items || []).map(i => {
       const meta = [i.subcategory, i.size].filter(Boolean).join(", ");
       return `• ${i.qty}x ${i.name} [${i.optionName}]${meta ? ` (${meta})` : ""} — ${formatBRL(i.qty * i.price)}`;
     }),

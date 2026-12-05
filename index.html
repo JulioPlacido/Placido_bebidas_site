@@ -5,6 +5,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plácido Bebidas — Loja</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .floating-basket-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 950;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #f59e0b;
+      background: #0f172a;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .floating-basket-btn:hover {
+      transform: scale(1.06);
+      background: #1e293b;
+    }
+    .floating-basket-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .basket-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.58);
+      justify-content: flex-end;
+    }
+    .basket-drawer-backdrop.open {
+      display: flex;
+    }
+    .basket-drawer-panel {
+      width: min(440px, 100vw);
+      height: 100%;
+      background: #ffffff;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.25);
+    }
+    .basket-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fulfillment-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .fulfillment-option-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .fulfillment-option-btn.active {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .card-sub-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+  </style>
 </head>
 <body>
 
@@ -98,17 +197,27 @@
     <div class="categories-wrap" id="categoriesBar"></div>
     <section class="subcategories-section" id="subcategoriesBar" style="display: none;"></section>
 
-    <main class="main-grid">
+    <main class="main-grid" style="grid-template-columns: 1fr;">
       <section class="products-grid" id="productsGrid"></section>
+    </main>
 
-      <aside class="cart-panel">
-        <h2>
-          <span>Seu Pedido</span>
-          <span class="badge-count" id="cartCountBadge">0 itens</span>
-        </h2>
+    <button type="button" class="floating-basket-btn" id="floatingBasketBtn" onclick="openBasketDrawer()" aria-label="Abrir cestinha de compras">
+      🛒
+      <span class="floating-basket-badge" id="basketFloatCount">0</span>
+    </button>
+
+    <div class="basket-drawer-backdrop" id="basketDrawerBackdrop" onclick="if(event.target===this) closeBasketDrawer()">
+      <aside class="basket-drawer-panel" aria-label="Cestinha de compras">
+        <div class="basket-drawer-top">
+          <h2 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+            <span>🛒 Sua Cestinha</span>
+            <span class="badge-count" id="cartCountBadge">0 itens</span>
+          </h2>
+          <button type="button" class="btn btn-sm" onclick="closeBasketDrawer()">Fechar ✕</button>
+        </div>
 
         <div class="cart-items" id="cartItems">
-          <div class="empty">Seu carrinho está vazio.</div>
+          <div class="empty">Sua cestinha está vazia.</div>
         </div>
 
         <div class="checkout-fields">
@@ -116,18 +225,48 @@
             <label for="customerName">Nome do cliente *</label>
             <input type="text" id="customerName" placeholder="Ex: João Silva" />
           </div>
+
           <div>
+            <label>Recebimento do pedido *</label>
+            <div class="fulfillment-toggle-row">
+              <button type="button" class="fulfillment-option-btn active" id="btnFulfillmentDelivery" onclick="setFulfillmentMode('delivery')">
+                Entrega
+              </button>
+              <button type="button" class="fulfillment-option-btn" id="btnFulfillmentPickup" onclick="setFulfillmentMode('pickup')">
+                Retirada Grátis
+              </button>
+            </div>
+          </div>
+
+          <div id="addressFieldWrap">
             <label for="customerAddress">Endereço de entrega *</label>
             <textarea id="customerAddress" rows="2" placeholder="Rua, número, bairro, ponto de referência"></textarea>
           </div>
+
           <div>
             <label for="paymentMethod">Forma de pagamento *</label>
-            <select id="paymentMethod" onchange="toggleTrocoField()">
+            <select id="paymentMethod" onchange="handlePaymentMethodChange()">
               <option value="PIX">PIX</option>
               <option value="Dinheiro">Dinheiro</option>
-              <option value="Cartão (na entrega)">Cartão (na entrega)</option>
+              <option value="Cartão">Cartão</option>
             </select>
           </div>
+
+          <div id="cardOptionsWrap" class="card-sub-options" style="display: none;">
+            <div>
+              <label for="cardSubType">Modalidade do cartão *</label>
+              <select id="cardSubType" onchange="handleCardSubTypeChange()">
+                <option value="debit">Débito (+1,79%)</option>
+                <option value="credit_cash">Crédito à vista (+3,69%)</option>
+                <option value="credit_installments">Crédito parcelado</option>
+              </select>
+            </div>
+            <div id="installmentSelectWrap" style="display: none;">
+              <label for="cardInstallmentsSelect">Parcelamento *</label>
+              <select id="cardInstallmentsSelect" onchange="renderCart()"></select>
+            </div>
+          </div>
+
           <div id="trocoWrap" style="display: none;">
             <label for="trocoValue">Troco para quanto?</label>
             <input type="text" id="trocoValue" placeholder="Ex: R$ 100,00 ou sem troco" />
@@ -164,6 +303,10 @@
             <span>Subtotal</span>
             <span id="cartSubtotal">R$ 0,00</span>
           </div>
+          <div class="summary-line" id="cartFulfillmentRow">
+            <span>Modalidade</span>
+            <span id="cartFulfillmentLabel">Entrega</span>
+          </div>
           <div class="summary-line discount-line" id="cartDiscountRow" style="display: none;">
             <span>Desconto (<span id="cartAppliedCouponLabel"></span>)</span>
             <span id="cartDiscountValue">- R$ 0,00</span>
@@ -171,6 +314,10 @@
           <div class="summary-line discount-line" id="cartTeamDiscountRow" style="display: none;">
             <span>Desconto do time (<span id="cartTeamDiscountName"></span>)</span>
             <span id="cartTeamDiscountValue">- R$ 0,00</span>
+          </div>
+          <div class="summary-line" id="cartCardFeeRow" style="display: none;">
+            <span>Taxa do cartão (<span id="cartCardFeeLabel"></span>)</span>
+            <span id="cartCardFeeValue">+ R$ 0,00</span>
           </div>
         </div>
 
@@ -183,7 +330,7 @@
           Enviar Pedido no WhatsApp
         </button>
       </aside>
-    </main>
+    </div>
 
     <footer class="store-footer" id="storeFooter">
       <div class="footer-drinks-showcase" id="footerBannerSection">
