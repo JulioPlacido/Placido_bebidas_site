@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plácido Bebidas — Loja & Acesso</title>
+  <title>Plácido Bebidas — Loja</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <header>
     <div class="nav-wrap">
-      <div class="brand-bubble" onclick="switchView('store')">
+      <div class="brand-bubble" onclick="selectCategory('Todos')">
         <div class="brand-logo-box" id="brandLogoBox">
           <span class="brand-fallback" id="brandFallback">PB</span>
           <img id="brandLogoImg" alt="Logo Plácido Bebidas" style="display: none;" />
@@ -20,17 +20,9 @@
           <small>Aqui você, cliente, é bem atendido. Se beber, não dirija!</small>
         </div>
       </div>
-
-      <div class="nav-actions">
-        <button class="btn" id="btnViewStore" onclick="switchView('store')">Loja</button>
-        <button class="btn btn-admin-red" id="btnViewAdmin" onclick="switchView('admin')">
-          Acesso <span class="badge-count" id="adminOrdersBadge">0</span>
-        </button>
-      </div>
     </div>
   </header>
 
-  <!-- LOJA DO CLIENTE -->
   <div id="storeView">
     <section class="hero">
       <div class="hero-card">
@@ -44,7 +36,6 @@
       </div>
     </section>
 
-    <!-- BANNER PROMOCIONAL GRANDE ENTRE PEÇA SUA BEBIDA E A FAIXA / LISTA DE BEBIDAS -->
     <section class="promo-hero-section" id="promoHeroSection" style="display: none;" aria-label="Banner promocional em destaque">
       <div class="promo-banner-frame">
         <img id="promoHeroImg" alt="Destaque Plácido Bebidas" />
@@ -55,7 +46,6 @@
       </div>
     </section>
 
-    <!-- FAIXA DE AVISOS + BANNER CONDICIONAL DE CUPOM -->
     <section class="highlights-strip" id="highlightsStrip" aria-label="Destaques e avisos da loja">
       <article class="highlight-banner">
         <svg viewBox="0 0 80 60" class="highlight-art" role="img" aria-label="Entrega Grátis na Hora">
@@ -96,7 +86,6 @@
         </div>
       </article>
 
-      <!-- Só aparece quando há cupom ativo criado no painel -->
       <article class="highlight-banner highlight-coupon" id="storeCouponBanner" style="display: none;">
         <img id="storeCouponBannerImg" class="coupon-banner-img" alt="Cupom disponível" />
         <div class="highlight-text">
@@ -107,8 +96,6 @@
     </section>
 
     <div class="categories-wrap" id="categoriesBar"></div>
-
-    <!-- SUBCATEGORIAS EM CARDS VISUAIS DE MARCA -->
     <section class="subcategories-section" id="subcategoriesBar" style="display: none;"></section>
 
     <main class="main-grid">
@@ -146,7 +133,6 @@
             <input type="text" id="trocoValue" placeholder="Ex: R$ 100,00 ou sem troco" />
           </div>
 
-          <!-- Cupom de desconto -->
           <div>
             <label for="couponCodeInput">Cupom de desconto</label>
             <div class="coupon-apply-row">
@@ -157,7 +143,6 @@
             <small class="coupon-feedback" id="couponFeedback"></small>
           </div>
 
-          <!-- Time do coração -->
           <div>
             <label for="favoriteTeamSelect">Time do coração</label>
             <div class="team-select-box">
@@ -200,7 +185,6 @@
       </aside>
     </main>
 
-    <!-- RODAPÉ EM AZUL MÉDIO COM IMAGEM DAS BEBIDAS, LOGO P&B E COLUNA CONTATO/REDES SOCIAIS -->
     <footer class="store-footer" id="storeFooter">
       <div class="footer-drinks-showcase" id="footerBannerSection">
         <div class="footer-drinks-frame">
@@ -279,7 +263,6 @@
     </footer>
   </div>
 
-  <!-- MODAL DE INFORMAÇÃO DO RODAPÉ -->
   <div class="info-modal-backdrop" id="footerInfoModal" onclick="if(event.target===this) closeFooterInfoModal()">
     <div class="info-modal-card">
       <div class="info-modal-header">
@@ -295,651 +278,6 @@
     </div>
   </div>
 
-  <!-- ÁREA DE ACESSO / PAINEL DE CONTROLE -->
-  <section class="admin-section" id="adminView">
-    <!-- TELA DE LOGIN POR SENHA LIMPA -->
-    <div class="auth-gate" id="adminLoginGate">
-      <div class="auth-card">
-        <span class="auth-pill">Acesso Restrito</span>
-        <div class="field" style="margin-top: 16px;">
-          <label for="adminPasswordInput">Digite a Senha</label>
-          <input type="password" id="adminPasswordInput" placeholder="Digite a Senha" onkeydown="if(event.key==='Enter') unlockAdminPanel()" />
-        </div>
-        <button class="btn btn-admin-red" style="width: 100%; justify-content: center; margin-top: 14px;" onclick="unlockAdminPanel()">
-          Entrar
-        </button>
-      </div>
-    </div>
-
-    <!-- PAINEL DESBLOQUEADO -->
-    <div id="adminDashboardContent" style="display: none;">
-      <div class="admin-topbar">
-        <div>
-          <h2>Painel Gerencial — Plácido Bebidas</h2>
-          <small class="muted-text">Navegue pelas abas para manter cada seção organizada</small>
-        </div>
-        <div class="topbar-actions">
-          <button class="btn" onclick="lockAdminPanel()">Bloquear Acesso</button>
-          <button class="btn btn-danger" onclick="clearOrders()">Limpar Pedidos</button>
-        </div>
-      </div>
-
-      <!-- ABAS DO PAINEL -->
-      <nav class="admin-tabs-bar" aria-label="Seções do painel de controle">
-        <button type="button" class="admin-tab-btn active" data-admin-tab="overview" onclick="switchAdminTab('overview')">
-          Resumo & Pedidos
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="catalog" onclick="switchAdminTab('catalog')">
-          Catálogo & Marcas
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="coupons" onclick="switchAdminTab('coupons')">
-          Cupons
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="teams" onclick="switchAdminTab('teams')">
-          Times
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="footer" onclick="switchAdminTab('footer')">
-          Rodapé, Institucionais & Bebidas
-        </button>
-      </nav>
-
-      <!-- ABA 1: RESUMO & PEDIDOS -->
-      <div class="admin-tab-panel active" id="adminTab-overview">
-        <div class="stats-grid">
-          <div class="stat-box">
-            <small>Faturamento em Pedidos</small>
-            <strong id="statOrdersVolume">R$ 0,00</strong>
-          </div>
-          <div class="stat-box">
-            <small>Total de Pedidos</small>
-            <strong id="statOrdersCount">0</strong>
-          </div>
-          <div class="stat-box">
-            <small>Ticket Médio</small>
-            <strong id="statAvgTicket">R$ 0,00</strong>
-          </div>
-          <div class="stat-box">
-            <small>Produtos Ativos</small>
-            <strong id="statProductsCount">0</strong>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <div class="admin-card chart-card">
-            <div class="chart-header">
-              <div>
-                <h3>Bebidas Mais Vendidas</h3>
-                <small class="muted-text">Ranking por quantidade de unidades nos pedidos</small>
-              </div>
-              <span class="chart-badge badge-top">Top Vendas</span>
-            </div>
-            <div class="chart-bars" id="topDrinksChart"></div>
-          </div>
-
-          <div class="admin-card chart-card">
-            <div class="chart-header">
-              <div>
-                <h3>Bebidas Menos Vendidas</h3>
-                <small class="muted-text">Itens com menor saída (inclui zero vendas)</small>
-              </div>
-              <span class="chart-badge badge-low">Baixo Giro</span>
-            </div>
-            <div class="chart-bars" id="lowDrinksChart"></div>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Pedidos Recebidos</h3>
-              <small class="muted-text">Histórico salvo no banco de dados (inclui cupom, time e desconto do time)</small>
-            </div>
-          </div>
-          <div class="orders-list" id="ordersList"></div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Segurança & Senha de Acesso</h3>
-              <small class="muted-text">Altere a senha usada para abrir a aba Acesso</small>
-            </div>
-          </div>
-          <div class="password-change-grid">
-            <div class="field">
-              <label for="currentPassInput">Senha atual *</label>
-              <input type="password" id="currentPassInput" placeholder="Senha atual" />
-            </div>
-            <div class="field">
-              <label for="newPassInput">Nova senha *</label>
-              <input type="password" id="newPassInput" placeholder="Mínimo 4 caracteres" />
-            </div>
-            <div class="field">
-              <label for="confirmPassInput">Confirmar nova senha *</label>
-              <input type="password" id="confirmPassInput" placeholder="Repita a nova senha" />
-            </div>
-            <div class="field pass-btn-wrap">
-              <button class="btn btn-primary" onclick="changeAdminPassword()">Atualizar Senha</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA 2: CATÁLOGO & MARCAS -->
-      <div class="admin-tab-panel" id="adminTab-catalog">
-        <div class="admin-card" id="subcatManagerCard">
-          <div class="admin-header">
-            <div>
-              <h3 id="subcatFormTitle">Gerenciar Subcategorias & Imagens de Marca</h3>
-              <small class="muted-text">Adicione imagem por link (URL) ou envie arquivo da marca para exibir como card na Loja</small>
-            </div>
-          </div>
-
-          <div class="subcat-form-grid">
-            <div class="field">
-              <label for="subcatParentSelect">Categoria *</label>
-              <select id="subcatParentSelect" onchange="renderSubcatManagerList()"></select>
-            </div>
-            <div class="field">
-              <label for="subcatNameInput">Nome da marca / subcategoria *</label>
-              <input type="text" id="subcatNameInput" placeholder="Ex: Spaten, Corona, Brahma, Skol" />
-            </div>
-            <div class="field">
-              <label for="subcatImageInput">Link da imagem da marca (URL)</label>
-              <input type="text" id="subcatImageInput" placeholder="https://exemplo.com/spaten.png ou data:image/..." />
-            </div>
-            <div class="field">
-              <label for="subcatFileInput">Ou enviar imagem do dispositivo</label>
-              <input type="file" id="subcatFileInput" accept="image/*" onchange="handleSubcatFileUpload(event)" />
-            </div>
-          </div>
-
-          <div class="subcat-btn-group" style="margin-bottom: 14px;">
-            <button class="btn btn-primary" id="btnSaveSubcat" onclick="saveSubcategory()">+ Adicionar Subcategoria</button>
-            <button class="btn" id="btnClearSubcatImg" onclick="clearSubcatImageField()">Limpar Imagem</button>
-            <button class="btn" id="btnCancelSubcat" style="display: none;" onclick="cancelEditSubcategory()">Cancelar</button>
-          </div>
-
-          <div class="subcat-preview-strip" id="subcatFormPreview" style="display: none; margin-bottom: 14px;">
-            <small class="muted-text">Prévia da imagem:</small>
-            <img id="subcatPreviewImg" alt="Prévia da subcategoria" />
-          </div>
-
-          <div class="subcat-cards-admin" id="subcatManagerList"></div>
-        </div>
-
-        <div class="admin-card" id="productFormCard">
-          <div class="admin-header">
-            <div>
-              <h3 id="formTitle">Cadastrar Produto no Catálogo</h3>
-              <small class="muted-text">Selecione Categoria e Subcategoria obrigatórias; preencha Quente, Gelada e/ou Promocional</small>
-            </div>
-          </div>
-
-          <div class="product-form-grid">
-            <div class="field">
-              <label for="newProdName">Nome do produto *</label>
-              <input type="text" id="newProdName" placeholder="Ex: Spaten" />
-            </div>
-
-            <div class="field">
-              <label for="newProdCategory">Categoria *</label>
-              <select id="newProdCategory" onchange="populateProductSubcategories()"></select>
-            </div>
-
-            <div class="field">
-              <label for="newProdSubcategory">Subcategoria *</label>
-              <select id="newProdSubcategory"></select>
-            </div>
-
-            <div class="field">
-              <label for="newProdSize">Tamanho / Pack</label>
-              <input type="text" id="newProdSize" placeholder="Ex: 355ml ou Pack 12" />
-            </div>
-
-            <div class="field">
-              <label for="newProdImage">Link da imagem (URL)</label>
-              <input type="url" id="newProdImage" placeholder="https://exemplo.com/imagem.jpg" />
-            </div>
-
-            <div class="field">
-              <label for="newProdWarm">Preço Quente (R$)</label>
-              <input type="number" id="newProdWarm" step="0.01" min="0" placeholder="Ex: 5.50" />
-            </div>
-
-            <div class="field">
-              <label for="newProdIce">Preço Gelada (R$)</label>
-              <input type="number" id="newProdIce" step="0.01" min="0" placeholder="Ex: 6.50" />
-            </div>
-
-            <div class="field">
-              <label for="newProdPromo">Preço Promocional (R$)</label>
-              <input type="number" id="newProdPromo" step="0.01" min="0" placeholder="Ex: 4.99 (opcional)" />
-            </div>
-
-            <div class="field">
-              <label for="newProdPromoLabel">Rótulo da Promoção</label>
-              <input type="text" id="newProdPromoLabel" placeholder="Ex: Oferta da Semana" />
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn btn-primary" id="btnSaveProduct" onclick="saveProductForm()">+ Salvar Produto na Loja</button>
-            <button class="btn" id="btnCancelEdit" style="display: none;" onclick="cancelEditProduct()">Cancelar Edição</button>
-          </div>
-
-          <div style="overflow-x: auto; margin-top: 20px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Foto</th>
-                  <th>Produto</th>
-                  <th>Categoria / Subcategoria</th>
-                  <th>Quente</th>
-                  <th>Gelada</th>
-                  <th>Promocional</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="adminProductsTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA 3: CUPONS -->
-      <div class="admin-tab-panel" id="adminTab-coupons">
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Banner da Loja Quando Houver Cupom Ativo</h3>
-              <small class="muted-text">Esse card só aparece ao lado dos avisos da loja quando você tiver pelo menos 1 cupom ativado</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="couponBannerUrlInput">Imagem do banner de cupom (URL ou Base64)</label>
-              <input type="text" id="couponBannerUrlInput" placeholder="https://exemplo.com/cupom.png" oninput="updateCouponBannerPreview()" />
-            </div>
-            <div class="field">
-              <label for="couponBannerFileInput">Ou enviar imagem do dispositivo</label>
-              <input type="file" id="couponBannerFileInput" accept="image/*" onchange="handleCouponBannerUpload(event)" />
-            </div>
-            <div class="field">
-              <label for="couponBannerTitleInput">Título do banner de cupom</label>
-              <input type="text" id="couponBannerTitleInput" placeholder="Ex: Cupom Liberado!" />
-            </div>
-            <div class="field">
-              <label for="couponBannerSubInput">Subtítulo do banner de cupom</label>
-              <input type="text" id="couponBannerSubInput" placeholder="Ex: Use no carrinho e ganhe desconto" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="couponBannerPreviewWrap" style="display: none; margin-top: 12px;">
-            <small class="muted-text">Prévia da imagem do cupom:</small>
-            <img id="couponBannerPreviewImg" alt="Prévia do banner de cupom" />
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveCouponBannerSettings()">Salvar Banner de Cupom</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Criar e Ativar Cupons</h3>
-              <small class="muted-text">Ative ou desative cupons a qualquer momento; apenas cupons ativos funcionam no carrinho</small>
-            </div>
-          </div>
-
-          <div class="coupon-form-grid">
-            <div class="field">
-              <label for="newCouponCode">Código do cupom *</label>
-              <input type="text" id="newCouponCode" placeholder="Ex: PLACIDO10" style="text-transform: uppercase;" />
-            </div>
-            <div class="field">
-              <label for="newCouponType">Tipo de desconto *</label>
-              <select id="newCouponType">
-                <option value="percent">Percentual (%)</option>
-                <option value="fixed">Valor fixo (R$)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="newCouponValue">Valor do desconto *</label>
-              <input type="number" id="newCouponValue" step="0.01" min="0.01" placeholder="Ex: 10 ou 15.00" />
-            </div>
-            <div class="field">
-              <label for="newCouponMinOrder">Pedido mínimo (R$, opcional)</label>
-              <input type="number" id="newCouponMinOrder" step="0.01" min="0" placeholder="Ex: 50.00" />
-            </div>
-          </div>
-
-          <div class="form-actions" style="margin-top: 12px; margin-bottom: 18px;">
-            <button type="button" class="btn btn-primary" onclick="addCoupon()">+ Criar e Ativar Cupom</button>
-          </div>
-
-          <div style="overflow-x: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Código</th>
-                  <th>Desconto</th>
-                  <th>Mínimo</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="adminCouponsTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA 4: TIMES -->
-      <div class="admin-tab-panel" id="adminTab-teams">
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Desconto por Time do Coração</h3>
-              <small class="muted-text">Ative ou desative o desconto quando o cliente escolher o time e configure valor + mensagem</small>
-            </div>
-          </div>
-
-          <div class="team-discount-config-grid">
-            <div class="field">
-              <label for="teamPromoEnabledInput">Status do desconto por time</label>
-              <select id="teamPromoEnabledInput">
-                <option value="true">Ativado</option>
-                <option value="false">Desativado</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="teamPromoDiscountInput">Valor do desconto (R$)</label>
-              <input type="number" id="teamPromoDiscountInput" step="0.01" min="0" placeholder="Ex: 2.49" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="teamPromoMessageInput">Mensagem exibida na loja</label>
-              <input type="text" id="teamPromoMessageInput" placeholder="Ex: Flamengo x Palmeiras? A casa hoje deu R$ 2,49 de desconto por esse clássico" />
-            </div>
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveTeamPromoSettings()">Salvar Desconto dos Times</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Times do Coração & Símbolos (25 Times)</h3>
-              <small class="muted-text">Edite o símbolo pequeno de qualquer time por link (URL) ou envio de imagem do dispositivo</small>
-            </div>
-          </div>
-
-          <div class="teams-admin-grid" id="adminTeamsGrid"></div>
-        </div>
-      </div>
-
-      <!-- ABA 5: RODAPÉ, INFORMAÇÕES INSTITUCIONAIS & IMAGEM DAS BEBIDAS -->
-      <div class="admin-tab-panel" id="adminTab-footer">
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Banner Grande na Tela Inicial (Entre "Peça sua bebida" e a Lista de Bebidas)</h3>
-              <small class="muted-text">Exibido logo abaixo do topo inicial na loja; se deixar a imagem vazia, fica oculto</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="heroBannerUrlInput">Link do banner inicial (URL ou Base64)</label>
-              <input type="text" id="heroBannerUrlInput" placeholder="https://exemplo.com/banner-inicial.jpg" oninput="updateHeroBannerPreview()" />
-            </div>
-            <div class="field">
-              <label for="heroBannerFileInput">Enviar imagem do dispositivo</label>
-              <input type="file" id="heroBannerFileInput" accept="image/*" onchange="handleHeroBannerUpload(event)" />
-            </div>
-            <div class="field">
-              <label for="heroBannerTitleInput">Título sobre o banner inicial (opcional)</label>
-              <input type="text" id="heroBannerTitleInput" placeholder="Ex: Sextou com cerveja trincando!" />
-            </div>
-            <div class="field">
-              <label for="heroBannerSubtitleInput">Subtítulo sobre o banner inicial (opcional)</label>
-              <input type="text" id="heroBannerSubtitleInput" placeholder="Ex: Peça agora e receba rapidinho" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="heroBannerPreviewWrap" style="display: none; margin-top: 12px;">
-            <small class="muted-text">Prévia do banner inicial:</small>
-            <img id="heroBannerPreviewImg" alt="Prévia do banner inicial" />
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Banner Inicial</button>
-            <button type="button" class="btn" onclick="clearHeroBanner()">Ocultar / Limpar Banner Inicial</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Imagem Grande das Bebidas no Rodapé</h3>
-              <small class="muted-text">Troque quando quiser por arquivo do dispositivo, URL ou restaure o padrão</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="footerBannerUrlInput">Link da imagem das bebidas (URL ou Base64)</label>
-              <input type="text" id="footerBannerUrlInput" placeholder="bebidas-fundo-azul.jpg ou https://..." oninput="updateFooterBannerPreview()" />
-            </div>
-            <div class="field">
-              <label for="footerBannerFileInput">Enviar nova imagem do dispositivo</label>
-              <input type="file" id="footerBannerFileInput" accept="image/*" onchange="handleFooterBannerUpload(event)" />
-            </div>
-            <div class="field">
-              <label for="footerBannerTitleInput">Título sobre a imagem (opcional)</label>
-              <input type="text" id="footerBannerTitleInput" placeholder="Ex: Cervejas e bebidas geladas na hora" />
-            </div>
-            <div class="field">
-              <label for="footerBannerSubtitleInput">Subtítulo sobre a imagem (opcional)</label>
-              <input type="text" id="footerBannerSubtitleInput" placeholder="Ex: Entrega rápida direto na sua porta" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="footerBannerPreviewWrap" style="display: none; margin-top: 12px;">
-            <small class="muted-text">Prévia da imagem das bebidas:</small>
-            <img id="footerBannerPreviewImg" alt="Prévia da imagem das bebidas" />
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Rodapé e Imagem</button>
-            <button type="button" class="btn" onclick="resetFooterBannerToDefault()">Restaurar Imagem Padrão das Bebidas</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Logo do Topo e Logo P&amp;B do Rodapé</h3>
-              <small class="muted-text">Defina a logo principal e, se quiser, uma imagem específica para o selo P&amp;B do rodapé</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="brandLogoInput">Logo principal do topo (URL)</label>
-              <input type="url" id="brandLogoInput" placeholder="https://exemplo.com/minha-logo.png" />
-            </div>
-            <div class="field">
-              <label for="footerBwLogoUrlInput">Logo P&amp;B do rodapé (URL ou Base64 — opcional)</label>
-              <input type="text" id="footerBwLogoUrlInput" placeholder="Deixe vazio para usar a logo principal em P&amp;B" oninput="updateFooterBwPreview()" />
-            </div>
-            <div class="field">
-              <label for="footerBwLogoFileInput">Enviar imagem para a logo P&amp;B do rodapé</label>
-              <input type="file" id="footerBwLogoFileInput" accept="image/*" onchange="handleFooterBwUpload(event)" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="footerBwPreviewWrap" style="display: none; margin-top: 12px;">
-            <small class="muted-text">Prévia da logo do rodapé (P&amp;B):</small>
-            <img id="footerBwPreviewImg" style="filter: grayscale(100%) contrast(1.15); object-fit: contain; background: #0f172a;" alt="Prévia da logo P&amp;B" />
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveBrandLogo()">Salvar Logos</button>
-            <button type="button" class="btn" onclick="clearFooterBwLogo()">Limpar Logo P&amp;B do Rodapé</button>
-            <button type="button" class="btn" onclick="clearBrandLogo()">Restaurar PB Padrão</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Sobre o Plácido Bebidas, Parcerias &amp; Cartão Presente (Textos e Links)</h3>
-              <small class="muted-text">Configure o texto e o link (WhatsApp ou rede social) de cada item do rodapé</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="footerCitiesText">Cidades Atendidas — Texto</label>
-              <textarea id="footerCitiesText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerCitiesLink">Cidades Atendidas — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerCitiesLink" placeholder="https://wa.me/... ou https://instagram.com/..." />
-            </div>
-
-            <div class="field">
-              <label for="footerPrivacyText">Política de Privacidade — Texto</label>
-              <textarea id="footerPrivacyText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerPrivacyLink">Política de Privacidade — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerPrivacyLink" placeholder="https://wa.me/... ou https://..." />
-            </div>
-
-            <div class="field">
-              <label for="footerBarsText">Compras para Bares — Texto</label>
-              <textarea id="footerBarsText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerBarsLink">Compras para Bares — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerBarsLink" placeholder="https://wa.me/... ou https://..." />
-            </div>
-
-            <div class="field">
-              <label for="footerWantPartnershipText">Quero uma parceria — Texto</label>
-              <textarea id="footerWantPartnershipText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerWantPartnershipLink">Quero uma parceria — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerWantPartnershipLink" placeholder="https://wa.me/... ou https://..." />
-            </div>
-
-            <div class="field">
-              <label for="footerBecomePartnerText">Quero ser parceiro — Texto</label>
-              <textarea id="footerBecomePartnerText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerBecomePartnerLink">Quero ser parceiro — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerBecomePartnerLink" placeholder="https://wa.me/... ou https://..." />
-            </div>
-
-            <div class="field">
-              <label for="footerGiftCardText">Cartão Presente (Compre Aqui) — Texto</label>
-              <textarea id="footerGiftCardText" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="footerGiftCardLink">Cartão Presente (Compre Aqui) — Link (WhatsApp / Rede Social)</label>
-              <input type="text" id="footerGiftCardLink" placeholder="https://wa.me/... ou https://..." />
-            </div>
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Informações e Links</button>
-          </div>
-        </div>
-
-        <div class="admin-card">
-          <div class="admin-header">
-            <div>
-              <h3>Contato/Redes Sociais (Imagens Pequenas em Coluna e Links)</h3>
-              <small class="muted-text">Defina a imagem pequena e o link de Instagram, X e WhatsApp</small>
-            </div>
-          </div>
-
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="socialInstagramImgUrl">Instagram — Imagem (URL ou Base64)</label>
-              <input type="text" id="socialInstagramImgUrl" placeholder="https://.../instagram.png" oninput="updateSocialPreviews()" />
-            </div>
-            <div class="field">
-              <label for="socialInstagramFile">Instagram — Enviar imagem</label>
-              <input type="file" id="socialInstagramFile" accept="image/*" onchange="handleSocialFileUpload('instagram', event)" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="socialInstagramHref">Instagram — Link</label>
-              <input type="text" id="socialInstagramHref" placeholder="https://instagram.com/seuusuario" />
-            </div>
-
-            <div class="field">
-              <label for="socialXImgUrl">X — Imagem (URL ou Base64)</label>
-              <input type="text" id="socialXImgUrl" placeholder="https://.../x.png" oninput="updateSocialPreviews()" />
-            </div>
-            <div class="field">
-              <label for="socialXFile">X — Enviar imagem</label>
-              <input type="file" id="socialXFile" accept="image/*" onchange="handleSocialFileUpload('x', event)" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="socialXHref">X — Link</label>
-              <input type="text" id="socialXHref" placeholder="https://x.com/seuusuario" />
-            </div>
-
-            <div class="field">
-              <label for="socialWhatsappImgUrl">WhatsApp — Imagem (URL ou Base64)</label>
-              <input type="text" id="socialWhatsappImgUrl" placeholder="https://.../whatsapp.png" oninput="updateSocialPreviews()" />
-            </div>
-            <div class="field">
-              <label for="socialWhatsappFile">WhatsApp — Enviar imagem</label>
-              <input type="file" id="socialWhatsappFile" accept="image/*" onchange="handleSocialFileUpload('whatsapp', event)" />
-            </div>
-            <div class="field" style="grid-column: 1 / -1;">
-              <label for="socialWhatsappHref">WhatsApp — Link</label>
-              <input type="text" id="socialWhatsappHref" placeholder="https://wa.me/5581999999999" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="socialAdminPreviewStrip" style="margin-top: 12px; gap: 16px;">
-            <div>
-              <small class="muted-text" style="display:block;">Instagram:</small>
-              <img id="adminPreviewInstagram" alt="Prévia Instagram" style="display:none; width:24px; height:24px; object-fit:contain;" />
-              <span id="adminPreviewTextInstagram" style="font-weight:700;">Instagram</span>
-            </div>
-            <div>
-              <small class="muted-text" style="display:block;">X:</small>
-              <img id="adminPreviewX" alt="Prévia X" style="display:none; width:24px; height:24px; object-fit:contain;" />
-              <span id="adminPreviewTextX" style="font-weight:700;">X</span>
-            </div>
-            <div>
-              <small class="muted-text" style="display:block;">WhatsApp:</small>
-              <img id="adminPreviewWhatsapp" alt="Prévia WhatsApp" style="display:none; width:24px; height:24px; object-fit:contain;" />
-              <span id="adminPreviewTextWhatsapp" style="font-weight:700;">WhatsApp</span>
-            </div>
-          </div>
-
-          <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveSocialLinksSettings()">Salvar Redes Sociais</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Biblioteca oficial do Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
