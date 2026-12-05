@@ -1,8 +1,13 @@
-// Altere para o número oficial da Plácido Bebidas com DDI + DDD (ex: 5581999999999)
-const WHATSAPP_NUMBER = "5581999999999";
-const DEFAULT_ADMIN_PASSWORD = "placido123";
+// =========================================================
+// CONFIGURAÇÃO DO SUPABASE — PLÁCIDO BEBIDAS
+// =========================================================
+const SUPABASE_URL = "https://saqthyehjfjthnpatzia.supabase.co";
+const SUPABASE_KEY = "sb_publishable_26tGfj9qs9rUghUwk0r7AQ_nJhO8frr";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Coloque a foto real das bebidas na mesma pasta do index.html com este nome (ou cole uma URL / envie arquivo no painel Acesso)
+// Altere para o número oficial da Plácido Bebidas com DDI + DDD
+const WHATSAPP_NUMBER = "5535920021388";
+const DEFAULT_ADMIN_PASSWORD = "placido123";
 const DEFAULT_DRINKS_BANNER_SRC = "bebidas-fundo-azul.jpg";
 
 const DEFAULT_FOOTER_SETTINGS = {
@@ -24,18 +29,9 @@ const DEFAULT_FOOTER_SETTINGS = {
 };
 
 const DEFAULT_SOCIAL_LINKS = {
-  instagram: {
-    image: "",
-    url: "https://instagram.com/"
-  },
-  x: {
-    image: "",
-    url: "https://x.com/"
-  },
-  whatsapp: {
-    image: "",
-    url: `https://wa.me/${WHATSAPP_NUMBER}`
-  }
+  instagram: { image: "", url: "https://instagram.com/" },
+  x: { image: "", url: "https://x.com/" },
+  whatsapp: { image: "", url: `https://wa.me/${WHATSAPP_NUMBER}` }
 };
 
 const DEFAULT_COUPON_BANNER = {
@@ -60,89 +56,30 @@ const FOOTER_MODAL_META = {
 };
 
 const CATEGORIES = [
-  "Cervejas",
-  "Whisky",
-  "Gins",
-  "Copão",
-  "Licor",
-  "Aperitivos",
-  "Kits",
-  "Churrasco",
-  "Não Alcoólicos",
-  "Refrigerantes"
+  "Cervejas", "Whisky", "Gins", "Copão", "Licor",
+  "Aperitivos", "Kits", "Churrasco", "Não Alcoólicos", "Refrigerantes"
 ];
 
 const BEER_SUBCATEGORIES = [
-  "Brahama",
-  "Skol",
-  "Spaten",
-  "Antarctica",
-  "Budweiser",
-  "Cabaré",
-  "Cacildis",
-  "Corona",
-  "Crystal",
-  "Gatorade",
-  "Guaraná Antarctica",
-  "H2O",
-  "IT",
-  "Itaipava",
-  "Lokal",
-  "Michelob",
-  "Original",
-  "Pepsi",
-  "Petra",
-  "Red Bull",
-  "Skol Beats",
-  "Soda",
-  "Stella Artois",
-  "Tnt",
-  "Tônica",
-  "Smirnoff",
-  "51",
-  "Coca Cola",
-  "Eisenbahn",
-  "Amstel",
-  "Kaiser",
-  "Devassa",
-  "Glacial",
-  "Schin",
-  "Bavaria",
-  "Fanta",
-  "Monster",
-  "Schweppes"
+  "Brahama", "Skol", "Spaten", "Antarctica", "Budweiser", "Cabaré", "Cacildis",
+  "Corona", "Crystal", "Gatorade", "Guaraná Antarctica", "H2O", "IT", "Itaipava",
+  "Lokal", "Michelob", "Original", "Pepsi", "Petra", "Red Bull", "Skol Beats",
+  "Soda", "Stella Artois", "Tnt", "Tônica", "Smirnoff", "51", "Coca Cola",
+  "Eisenbahn", "Amstel", "Kaiser", "Devassa", "Glacial", "Schin", "Bavaria",
+  "Fanta", "Monster", "Schweppes"
 ];
 
 const DEFAULT_SUBCATEGORIES = {
   "Cervejas": BEER_SUBCATEGORIES.map(name => ({ name, image: "" })),
-  "Whisky": [
-    { name: "Garrafa", image: "" },
-    { name: "Dose / Copo", image: "" }
-  ],
-  "Gins": [
-    { name: "Garrafa", image: "" },
-    { name: "Dose / Copo", image: "" }
-  ],
-  "Copão": [
-    { name: "Tradicional", image: "" },
-    { name: "Especial", image: "" }
-  ],
+  "Whisky": [{ name: "Garrafa", image: "" }, { name: "Dose / Copo", image: "" }],
+  "Gins": [{ name: "Garrafa", image: "" }, { name: "Dose / Copo", image: "" }],
+  "Copão": [{ name: "Tradicional", image: "" }, { name: "Especial", image: "" }],
   "Licor": [{ name: "Garrafa", image: "" }],
   "Aperitivos": [{ name: "Garrafa", image: "" }],
   "Kits": [{ name: "Combo", image: "" }],
-  "Churrasco": [
-    { name: "Carvão e Acendedor", image: "" },
-    { name: "Utensílios", image: "" }
-  ],
-  "Não Alcoólicos": [
-    { name: "Água", image: "" },
-    { name: "Energético", image: "" },
-    { name: "Suco", image: "" }
-  ],
-  "Refrigerantes": [
-    { name: "Lata", image: "" },
-    { name: "Garrafa / Pet", image: "" }
-  ]
+  "Churrasco": [{ name: "Carvão e Acendedor", image: "" }, { name: "Utensílios", image: "" }],
+  "Não Alcoólicos": [{ name: "Água", image: "" }, { name: "Energético", image: "" }, { name: "Suco", image: "" }],
+  "Refrigerantes": [{ name: "Lata", image: "" }, { name: "Garrafa / Pet", image: "" }]
 };
 
 const DEFAULT_PRODUCTS = [
@@ -185,150 +122,29 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const DEFAULT_TEAMS_NAMES = [
-  "Flamengo",
-  "Palmeiras",
-  "Cruzeiro",
-  "Fluminense",
-  "Athletico-PR",
-  "Bahia",
-  "Santos",
-  "Atlético-MG",
-  "Red Bull Bragantino",
-  "Vasco",
-  "São Paulo",
-  "Coritiba",
-  "Vitória",
-  "Corinthians",
-  "Mirassol",
-  "Botafogo",
-  "Internacional",
-  "Grêmio",
-  "Remo",
-  "Chapecoense",
-  "Santa Cruz",
-  "Sport",
-  "Náutico",
-  "CSA",
-  "CRB"
+  "Flamengo", "Palmeiras", "Cruzeiro", "Fluminense", "Athletico-PR",
+  "Bahia", "Santos", "Atlético-MG", "Red Bull Bragantino", "Vasco",
+  "São Paulo", "Coritiba", "Vitória", "Corinthians", "Mirassol",
+  "Botafogo", "Internacional", "Grêmio", "Remo", "Chapecoense",
+  "Santa Cruz", "Sport", "Náutico", "CSA", "CRB"
 ];
 
-const STORAGE_PRODUCTS = "placido_bebidas_produtos_v6";
-const STORAGE_ORDERS = "placido_bebidas_pedidos_v3";
-const STORAGE_SUBCATS = "placido_bebidas_subcategorias_v3";
-const STORAGE_LOGO = "placido_bebidas_logo_v1";
-const STORAGE_FOOTER_BW_LOGO = "placido_bebidas_rodape_bw_logo_v1";
-const STORAGE_ADMIN_PASS = "placido_bebidas_senha_v1";
-const STORAGE_FOOTER = "placido_bebidas_rodape_v4";
-const STORAGE_SOCIAL_LINKS = "placido_bebidas_redes_sociais_v1";
-const STORAGE_COUPONS = "placido_bebidas_cupons_v1";
-const STORAGE_COUPON_BANNER = "placido_bebidas_cupom_banner_v1";
-const STORAGE_TEAMS = "placido_bebidas_times_v1";
-const STORAGE_TEAM_PROMO = "placido_bebidas_time_desconto_v1";
-
-function normalizeSubcatList(list, fallbackList) {
-  const source = Array.isArray(list) && list.length ? list : fallbackList;
-  return source.map(item => {
-    if (typeof item === "string") {
-      return { name: item, image: "" };
-    }
-    return {
-      name: String(item?.name || "").trim(),
-      image: String(item?.image || "").trim()
-    };
-  }).filter(item => item.name);
-}
-
-function loadSubcategories() {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_SUBCATS));
-  const merged = {};
-  CATEGORIES.forEach(cat => {
-    const fallback = DEFAULT_SUBCATEGORIES[cat] || [{ name: "Geral", image: "" }];
-    merged[cat] = normalizeSubcatList(saved?.[cat], fallback);
-  });
-  return merged;
-}
-
-function loadFooterSettings() {
-  const raw = JSON.parse(localStorage.getItem(STORAGE_FOOTER));
-  if (!raw) {
-    return { ...DEFAULT_FOOTER_SETTINGS };
-  }
-  return {
-    ...DEFAULT_FOOTER_SETTINGS,
-    ...raw,
-    bannerImage: raw.bannerImage !== undefined && String(raw.bannerImage).trim() !== ""
-      ? raw.bannerImage
-      : DEFAULT_DRINKS_BANNER_SRC
-  };
-}
-
-function loadSocialLinks() {
-  const raw = JSON.parse(localStorage.getItem(STORAGE_SOCIAL_LINKS));
-  return {
-    instagram: {
-      ...DEFAULT_SOCIAL_LINKS.instagram,
-      ...(raw?.instagram || {})
-    },
-    x: {
-      ...DEFAULT_SOCIAL_LINKS.x,
-      ...(raw?.x || {})
-    },
-    whatsapp: {
-      ...DEFAULT_SOCIAL_LINKS.whatsapp,
-      ...(raw?.whatsapp || {})
-    }
-  };
-}
-
-function loadCouponBanner() {
-  const raw = JSON.parse(localStorage.getItem(STORAGE_COUPON_BANNER));
-  return {
-    ...DEFAULT_COUPON_BANNER,
-    ...(raw || {})
-  };
-}
-
-function loadTeams() {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_TEAMS));
-  const mapByName = new Map();
-  if (Array.isArray(saved)) {
-    saved.forEach(t => {
-      if (t && t.name) mapByName.set(String(t.name).trim(), String(t.image || "").trim());
-    });
-  }
-  return DEFAULT_TEAMS_NAMES.map((name, idx) => ({
-    id: idx + 1,
-    name,
-    image: mapByName.get(name) || ""
-  }));
-}
-
-function loadTeamPromo() {
-  const raw = JSON.parse(localStorage.getItem(STORAGE_TEAM_PROMO));
-  if (!raw) return { ...DEFAULT_TEAM_PROMO };
-  return {
-    enabled: Boolean(raw.enabled),
-    discount: Math.max(0, Number(raw.discount) || 0),
-    message: String(raw.message ?? DEFAULT_TEAM_PROMO.message)
-  };
-}
-
-let subcategoriesMap = loadSubcategories();
-let products = JSON.parse(localStorage.getItem(STORAGE_PRODUCTS)) || DEFAULT_PRODUCTS;
-let orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS)) || [];
-let brandLogoUrl = localStorage.getItem(STORAGE_LOGO) || "";
-let footerBwLogoUrl = localStorage.getItem(STORAGE_FOOTER_BW_LOGO) || "";
-let adminPassword = localStorage.getItem(STORAGE_ADMIN_PASS) || DEFAULT_ADMIN_PASSWORD;
-let footerSettings = loadFooterSettings();
-let socialLinks = loadSocialLinks();
-let coupons = JSON.parse(localStorage.getItem(STORAGE_COUPONS)) || [];
-let couponBanner = loadCouponBanner();
-let teams = loadTeams();
-let teamPromo = loadTeamPromo();
+// Estado em memória sincronizado com o Supabase
+let subcategoriesMap = JSON.parse(JSON.stringify(DEFAULT_SUBCATEGORIES));
+let products = [...DEFAULT_PRODUCTS];
+let orders = [];
+let brandLogoUrl = "";
+let footerBwLogoUrl = "";
+let adminPassword = DEFAULT_ADMIN_PASSWORD;
+let footerSettings = { ...DEFAULT_FOOTER_SETTINGS };
+let socialLinks = JSON.parse(JSON.stringify(DEFAULT_SOCIAL_LINKS));
+let coupons = [];
+let couponBanner = { ...DEFAULT_COUPON_BANNER };
+let teams = DEFAULT_TEAMS_NAMES.map((name, idx) => ({ id: idx + 1, name, image: "" }));
+let teamPromo = { ...DEFAULT_TEAM_PROMO };
 
 let isAdminUnlocked = false;
 let activeAdminTab = "overview";
-
 let cart = [];
 let appliedCouponCode = "";
 let activeCategory = "Todos";
@@ -336,47 +152,224 @@ let activeSubcategory = "Todas";
 let editingProductId = null;
 let editingSubcatOriginal = null;
 
-function saveProducts() {
-  localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+// =========================================================
+// FUNÇÕES DE BANCO DE DADOS (SUPABASE)
+// =========================================================
+
+async function saveConfigKey(key, value) {
+  const { error } = await sb.from("store_config").upsert({ key, value }, { onConflict: "key" });
+  if (error) console.error(`Erro ao salvar configuração (${key}):`, error);
 }
 
-function saveOrders() {
-  localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+async function upsertProductDB(prod) {
+  const row = {
+    id: prod.id,
+    name: prod.name,
+    category: prod.category,
+    subcategory: prod.subcategory || "",
+    size: prod.size || "",
+    image: prod.image || "",
+    warm_price: Number(prod.warmPrice || 0),
+    ice_price: Number(prod.icePrice || 0),
+    promo_price: Number(prod.promoPrice || 0),
+    promo_label: prod.promoLabel || ""
+  };
+  const { error } = await sb.from("products").upsert(row, { onConflict: "id" });
+  if (error) console.error("Erro ao salvar produto:", error);
 }
 
-function saveSubcategories() {
-  localStorage.setItem(STORAGE_SUBCATS, JSON.stringify(subcategoriesMap));
+async function deleteProductDB(id) {
+  const { error } = await sb.from("products").delete().eq("id", id);
+  if (error) console.error("Erro ao excluir produto:", error);
 }
 
-function saveFooterStorage() {
-  localStorage.setItem(STORAGE_FOOTER, JSON.stringify(footerSettings));
+async function insertOrderDB(order) {
+  const row = {
+    id: order.id,
+    date: order.date,
+    customer_name: order.customerName,
+    customer_address: order.customerAddress,
+    payment_method: order.paymentMethod,
+    favorite_team: order.favoriteTeam || "",
+    team_discount: Number(order.teamDiscount || 0),
+    team_promo_message: order.teamPromoMessage || "",
+    coupon_code: order.couponCode || "",
+    discount: Number(order.discount || 0),
+    subtotal: Number(order.subtotal || 0),
+    items: order.items,
+    total: Number(order.total || 0)
+  };
+  const { error } = await sb.from("orders").insert(row);
+  if (error) console.error("Erro ao salvar pedido:", error);
 }
 
-function saveSocialLinksStorage() {
-  localStorage.setItem(STORAGE_SOCIAL_LINKS, JSON.stringify(socialLinks));
+async function clearOrdersDB() {
+  const { error } = await sb.from("orders").delete().neq("id", "");
+  if (error) console.error("Erro ao limpar pedidos:", error);
 }
 
-function saveCoupons() {
-  localStorage.setItem(STORAGE_COUPONS, JSON.stringify(coupons));
+async function upsertCouponDB(coupon) {
+  const row = {
+    id: coupon.id,
+    code: coupon.code,
+    type: coupon.type,
+    value: Number(coupon.value),
+    min_order: Number(coupon.minOrder || 0),
+    active: Boolean(coupon.active)
+  };
+  const { error } = await sb.from("coupons").upsert(row, { onConflict: "id" });
+  if (error) console.error("Erro ao salvar cupom:", error);
 }
 
-function saveCouponBanner() {
-  localStorage.setItem(STORAGE_COUPON_BANNER, JSON.stringify(couponBanner));
+async function deleteCouponDB(id) {
+  const { error } = await sb.from("coupons").delete().eq("id", id);
+  if (error) console.error("Erro ao excluir cupom:", error);
 }
 
-function saveTeams() {
-  localStorage.setItem(STORAGE_TEAMS, JSON.stringify(teams));
+function normalizeSubcatList(list, fallbackList) {
+  const source = Array.isArray(list) && list.length ? list : fallbackList;
+  return source.map(item => {
+    if (typeof item === "string") return { name: item, image: "" };
+    return { name: String(item?.name || "").trim(), image: String(item?.image || "").trim() };
+  }).filter(item => item.name);
 }
 
-function saveTeamPromo() {
-  localStorage.setItem(STORAGE_TEAM_PROMO, JSON.stringify(teamPromo));
+async function loadAllFromSupabase() {
+  try {
+    const [prodRes, ordRes, coupRes, cfgRes] = await Promise.all([
+      sb.from("products").select("*").order("id", { ascending: false }),
+      sb.from("orders").select("*").order("created_at", { ascending: false }),
+      sb.from("coupons").select("*").order("id", { ascending: false }),
+      sb.from("store_config").select("*")
+    ]);
+
+    // 1. Produtos (se o banco estiver vazio pela primeira vez, popula com os padrões)
+    if (prodRes.data && prodRes.data.length > 0) {
+      products = prodRes.data.map(r => ({
+        id: Number(r.id),
+        name: r.name,
+        category: r.category,
+        subcategory: r.subcategory || "",
+        size: r.size || "",
+        image: r.image || "",
+        warmPrice: Number(r.warm_price || 0),
+        icePrice: Number(r.ice_price || 0),
+        promoPrice: Number(r.promo_price || 0),
+        promoLabel: r.promo_label || ""
+      }));
+    } else if (!prodRes.error) {
+      for (const p of DEFAULT_PRODUCTS) {
+        await upsertProductDB(p);
+      }
+      products = [...DEFAULT_PRODUCTS];
+    }
+
+    // 2. Pedidos
+    if (ordRes.data) {
+      orders = ordRes.data.map(r => ({
+        id: r.id,
+        date: r.date,
+        customerName: r.customer_name,
+        customerAddress: r.customer_address,
+        paymentMethod: r.payment_method,
+        favoriteTeam: r.favorite_team || "",
+        teamDiscount: Number(r.team_discount || 0),
+        teamPromoMessage: r.team_promo_message || "",
+        couponCode: r.coupon_code || "",
+        discount: Number(r.discount || 0),
+        subtotal: Number(r.subtotal || 0),
+        items: r.items || [],
+        total: Number(r.total || 0)
+      }));
+    }
+
+    // 3. Cupons
+    if (coupRes.data) {
+      coupons = coupRes.data.map(r => ({
+        id: Number(r.id),
+        code: r.code,
+        type: r.type,
+        value: Number(r.value),
+        minOrder: Number(r.min_order || 0),
+        active: Boolean(r.active)
+      }));
+    }
+
+    // 4. Configurações Gerais
+    if (cfgRes.data) {
+      const cfgMap = {};
+      cfgRes.data.forEach(item => { cfgMap[item.key] = item.value; });
+
+      if (cfgMap.subcategories) {
+        const merged = {};
+        CATEGORIES.forEach(cat => {
+          const fallback = DEFAULT_SUBCATEGORIES[cat] || [{ name: "Geral", image: "" }];
+          merged[cat] = normalizeSubcatList(cfgMap.subcategories[cat], fallback);
+        });
+        subcategoriesMap = merged;
+      }
+
+      if (cfgMap.footerSettings) {
+        footerSettings = {
+          ...DEFAULT_FOOTER_SETTINGS,
+          ...cfgMap.footerSettings,
+          bannerImage: cfgMap.footerSettings.bannerImage?.trim()
+            ? cfgMap.footerSettings.bannerImage
+            : DEFAULT_DRINKS_BANNER_SRC
+        };
+      }
+
+      if (cfgMap.socialLinks) {
+        socialLinks = {
+          instagram: { ...DEFAULT_SOCIAL_LINKS.instagram, ...(cfgMap.socialLinks.instagram || {}) },
+          x: { ...DEFAULT_SOCIAL_LINKS.x, ...(cfgMap.socialLinks.x || {}) },
+          whatsapp: { ...DEFAULT_SOCIAL_LINKS.whatsapp, ...(cfgMap.socialLinks.whatsapp || {}) }
+        };
+      }
+
+      if (cfgMap.couponBanner) {
+        couponBanner = { ...DEFAULT_COUPON_BANNER, ...cfgMap.couponBanner };
+      }
+
+      if (Array.isArray(cfgMap.teams)) {
+        const mapByName = new Map();
+        cfgMap.teams.forEach(t => {
+          if (t && t.name) mapByName.set(String(t.name).trim(), String(t.image || "").trim());
+        });
+        teams = DEFAULT_TEAMS_NAMES.map((name, idx) => ({
+          id: idx + 1,
+          name,
+          image: mapByName.get(name) || ""
+        }));
+      }
+
+      if (cfgMap.teamPromo) {
+        teamPromo = {
+          enabled: Boolean(cfgMap.teamPromo.enabled),
+          discount: Math.max(0, Number(cfgMap.teamPromo.discount) || 0),
+          message: String(cfgMap.teamPromo.message ?? DEFAULT_TEAM_PROMO.message)
+        };
+      }
+
+      if (typeof cfgMap.brandLogoUrl === "string") brandLogoUrl = cfgMap.brandLogoUrl;
+      if (typeof cfgMap.footerBwLogoUrl === "string") footerBwLogoUrl = cfgMap.footerBwLogoUrl;
+      if (typeof cfgMap.adminPassword === "string" && cfgMap.adminPassword) {
+        adminPassword = cfgMap.adminPassword;
+      }
+    }
+  } catch (err) {
+    console.error("Erro ao carregar dados do Supabase:", err);
+  }
 }
+
+// =========================================================
+// FUNÇÕES DE INTERFACE E REGRAS DE NEGÓCIO
+// =========================================================
 
 function formatBRL(val) {
   return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-/* Banner de Cupom só aparece na loja quando houver pelo menos 1 cupom ativo */
 function renderCouponBannerOnStore() {
   const bannerEl = document.getElementById("storeCouponBanner");
   const hasActiveCoupon = coupons.some(c => Boolean(c.active));
@@ -394,9 +387,7 @@ function renderCouponBannerOnStore() {
   if (couponBanner.image) {
     imgEl.src = couponBanner.image;
     imgEl.style.display = "block";
-    imgEl.onerror = () => {
-      imgEl.style.display = "none";
-    };
+    imgEl.onerror = () => { imgEl.style.display = "none"; };
   } else {
     imgEl.style.display = "none";
   }
@@ -431,53 +422,40 @@ function handleCouponBannerUpload(event) {
   reader.readAsDataURL(file);
 }
 
-function saveCouponBannerSettings() {
+async function saveCouponBannerSettings() {
   couponBanner = {
     image: document.getElementById("couponBannerUrlInput").value.trim(),
     title: document.getElementById("couponBannerTitleInput").value.trim() || DEFAULT_COUPON_BANNER.title,
     subtitle: document.getElementById("couponBannerSubInput").value.trim() || DEFAULT_COUPON_BANNER.subtitle
   };
-  saveCouponBanner();
+  await saveConfigKey("couponBanner", couponBanner);
   renderCouponBannerOnStore();
   alert("Configuração do banner de cupom salva!");
 }
 
-function addCoupon() {
+async function addCoupon() {
   const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
   const type = document.getElementById("newCouponType").value;
   const value = parseFloat(document.getElementById("newCouponValue").value) || 0;
   const minOrder = parseFloat(document.getElementById("newCouponMinOrder").value) || 0;
 
-  if (!code) {
-    alert("Informe o código do cupom.");
-    return;
-  }
+  if (!code) return alert("Informe o código do cupom.");
+  if (value <= 0) return alert("Informe um valor de desconto maior que zero.");
+  if (type === "percent" && value > 100) return alert("O desconto percentual não pode ser maior que 100%.");
+  if (coupons.some(c => c.code === code)) return alert("Já existe um cupom com esse código.");
 
-  if (value <= 0) {
-    alert("Informe um valor de desconto maior que zero.");
-    return;
-  }
-
-  if (type === "percent" && value > 100) {
-    alert("O desconto percentual não pode ser maior que 100%.");
-    return;
-  }
-
-  if (coupons.some(c => c.code === code)) {
-    alert("Já existe um cupom com esse código.");
-    return;
-  }
-
-  coupons.unshift({
+  const newCoupon = {
     id: Date.now(),
     code,
     type,
     value,
     minOrder,
     active: true
-  });
+  };
 
-  saveCoupons();
+  coupons.unshift(newCoupon);
+  await upsertCouponDB(newCoupon);
+
   document.getElementById("newCouponCode").value = "";
   document.getElementById("newCouponValue").value = "";
   document.getElementById("newCouponMinOrder").value = "";
@@ -487,22 +465,29 @@ function addCoupon() {
   renderCart();
 }
 
-function toggleCouponActive(couponId) {
-  coupons = coupons.map(c => c.id === couponId ? { ...c, active: !c.active } : c);
-  saveCoupons();
+async function toggleCouponActive(couponId) {
+  let updated = null;
+  coupons = coupons.map(c => {
+    if (c.id === couponId) {
+      updated = { ...c, active: !c.active };
+      return updated;
+    }
+    return c;
+  });
+  if (updated) await upsertCouponDB(updated);
   renderCouponsTable();
   renderCouponBannerOnStore();
   renderCart();
 }
 
-function deleteCoupon(couponId) {
+async function deleteCoupon(couponId) {
   const target = coupons.find(c => c.id === couponId);
   if (target && appliedCouponCode === target.code) {
     appliedCouponCode = "";
     document.getElementById("couponCodeInput").value = "";
   }
   coupons = coupons.filter(c => c.id !== couponId);
-  saveCoupons();
+  await deleteCouponDB(couponId);
   renderCouponsTable();
   renderCouponBannerOnStore();
   renderCart();
@@ -549,13 +534,8 @@ function calculateCouponDiscount(subtotal) {
   }
 
   const found = coupons.find(c => c.code === appliedCouponCode);
-  if (!found) {
-    return { valid: false, discount: 0, message: "Cupom não encontrado.", label: "" };
-  }
-
-  if (!found.active) {
-    return { valid: false, discount: 0, message: "Este cupom está desativado no momento.", label: "" };
-  }
+  if (!found) return { valid: false, discount: 0, message: "Cupom não encontrado.", label: "" };
+  if (!found.active) return { valid: false, discount: 0, message: "Este cupom está desativado no momento.", label: "" };
 
   if (found.minOrder > 0 && subtotal < found.minOrder) {
     return {
@@ -571,9 +551,7 @@ function calculateCouponDiscount(subtotal) {
     : Number(found.value);
 
   const discount = Math.min(subtotal, Math.max(0, rawDiscount));
-  const label = found.type === "percent"
-    ? `${found.code} (-${found.value}%)`
-    : `${found.code}`;
+  const label = found.type === "percent" ? `${found.code} (-${found.value}%)` : `${found.code}`;
 
   return {
     valid: true,
@@ -628,7 +606,7 @@ function populateTeamPromoInputs() {
   msgEl.value = teamPromo.message || "";
 }
 
-function saveTeamPromoSettings() {
+async function saveTeamPromoSettings() {
   const enabled = document.getElementById("teamPromoEnabledInput").value === "true";
   const discount = Math.max(0, parseFloat(document.getElementById("teamPromoDiscountInput").value) || 0);
   const message = document.getElementById("teamPromoMessageInput").value.trim();
@@ -644,7 +622,7 @@ function saveTeamPromoSettings() {
     message: message || (enabled ? `Desconto especial de ${formatBRL(discount)} para o seu time!` : "")
   };
 
-  saveTeamPromo();
+  await saveConfigKey("teamPromo", teamPromo);
   updateTeamSelectionPreview();
   renderCart();
   alert("Configuração de desconto do time salva!");
@@ -652,11 +630,7 @@ function saveTeamPromoSettings() {
 
 function calculateTeamDiscount(selectedTeam, remainingAfterCoupon) {
   if (!selectedTeam || !teamPromo.enabled || teamPromo.discount <= 0 || remainingAfterCoupon <= 0) {
-    return {
-      active: false,
-      discount: 0,
-      message: ""
-    };
+    return { active: false, discount: 0, message: "" };
   }
 
   const discount = Math.min(remainingAfterCoupon, Number(teamPromo.discount));
@@ -739,19 +713,19 @@ function handleTeamFileUpload(teamId, event) {
   reader.readAsDataURL(file);
 }
 
-function saveTeamCrest(teamId) {
+async function saveTeamCrest(teamId) {
   const inputEl = document.getElementById(`teamImgInput-${teamId}`);
   const newUrl = inputEl ? inputEl.value.trim() : "";
   teams = teams.map(t => t.id === teamId ? { ...t, image: newUrl } : t);
-  saveTeams();
+  await saveConfigKey("teams", teams);
   populateTeamSelect();
   renderAdminTeamsGrid();
   alert("Símbolo do time atualizado!");
 }
 
-function clearTeamCrest(teamId) {
+async function clearTeamCrest(teamId) {
   teams = teams.map(t => t.id === teamId ? { ...t, image: "" } : t);
-  saveTeams();
+  await saveConfigKey("teams", teams);
   populateTeamSelect();
   renderAdminTeamsGrid();
 }
@@ -832,9 +806,9 @@ function handleFooterBwUpload(event) {
   reader.readAsDataURL(file);
 }
 
-function clearFooterBwLogo() {
+async function clearFooterBwLogo() {
   footerBwLogoUrl = "";
-  localStorage.removeItem(STORAGE_FOOTER_BW_LOGO);
+  await saveConfigKey("footerBwLogoUrl", "");
   const inputEl = document.getElementById("footerBwLogoUrlInput");
   const fileEl = document.getElementById("footerBwLogoFileInput");
   if (inputEl) inputEl.value = "";
@@ -939,7 +913,7 @@ function renderSocialLinksBar() {
   });
 }
 
-function saveSocialLinksSettings() {
+async function saveSocialLinksSettings() {
   socialLinks = {
     instagram: {
       image: document.getElementById("socialInstagramImgUrl").value.trim(),
@@ -954,7 +928,7 @@ function saveSocialLinksSettings() {
       url: document.getElementById("socialWhatsappHref").value.trim() || `https://wa.me/${WHATSAPP_NUMBER}`
     }
   };
-  saveSocialLinksStorage();
+  await saveConfigKey("socialLinks", socialLinks);
   renderSocialLinksBar();
   alert("Redes sociais salvas com sucesso!");
 }
@@ -1053,7 +1027,7 @@ function handleFooterBannerUpload(event) {
   reader.readAsDataURL(file);
 }
 
-function resetFooterBannerToDefault() {
+async function resetFooterBannerToDefault() {
   footerSettings.bannerImage = DEFAULT_DRINKS_BANNER_SRC;
   footerSettings.bannerTitle = DEFAULT_FOOTER_SETTINGS.bannerTitle;
   footerSettings.bannerSubtitle = DEFAULT_FOOTER_SETTINGS.bannerSubtitle;
@@ -1061,12 +1035,12 @@ function resetFooterBannerToDefault() {
   document.getElementById("footerBannerFileInput").value = "";
   document.getElementById("footerBannerTitleInput").value = footerSettings.bannerTitle;
   document.getElementById("footerBannerSubtitleInput").value = footerSettings.bannerSubtitle;
-  saveFooterStorage();
+  await saveConfigKey("footerSettings", footerSettings);
   renderFooterAndBanner();
   updateFooterBannerPreview();
 }
 
-function saveFooterSettings() {
+async function saveFooterSettings() {
   footerSettings = {
     bannerImage: document.getElementById("footerBannerUrlInput").value.trim() || DEFAULT_DRINKS_BANNER_SRC,
     bannerTitle: document.getElementById("footerBannerTitleInput").value.trim(),
@@ -1084,7 +1058,7 @@ function saveFooterSettings() {
     giftCard: document.getElementById("footerGiftCardText").value.trim() || DEFAULT_FOOTER_SETTINGS.giftCard,
     giftCardLink: document.getElementById("footerGiftCardLink").value.trim() || DEFAULT_FOOTER_SETTINGS.giftCardLink
   };
-  saveFooterStorage();
+  await saveConfigKey("footerSettings", footerSettings);
   renderFooterAndBanner();
   alert("Informações do rodapé e links salvos com sucesso!");
 }
@@ -1159,28 +1133,17 @@ function lockAdminPanel() {
   updateAdminAuthView();
 }
 
-function changeAdminPassword() {
+async function changeAdminPassword() {
   const currentPass = document.getElementById("currentPassInput").value;
   const newPass = document.getElementById("newPassInput").value;
   const confirmPass = document.getElementById("confirmPassInput").value;
 
-  if (currentPass !== adminPassword) {
-    alert("A senha atual está incorreta.");
-    return;
-  }
-
-  if (newPass.length < 4) {
-    alert("A nova senha deve ter pelo menos 4 caracteres.");
-    return;
-  }
-
-  if (newPass !== confirmPass) {
-    alert("A confirmação da nova senha não confere.");
-    return;
-  }
+  if (currentPass !== adminPassword) return alert("A senha atual está incorreta.");
+  if (newPass.length < 4) return alert("A nova senha deve ter pelo menos 4 caracteres.");
+  if (newPass !== confirmPass) return alert("A confirmação da nova senha não confere.");
 
   adminPassword = newPass;
-  localStorage.setItem(STORAGE_ADMIN_PASS, adminPassword);
+  await saveConfigKey("adminPassword", adminPassword);
   document.getElementById("currentPassInput").value = "";
   document.getElementById("newPassInput").value = "";
   document.getElementById("confirmPassInput").value = "";
@@ -1212,26 +1175,24 @@ function applyBrandLogo() {
   updateFooterBwPreview();
 }
 
-function saveBrandLogo() {
-  const val = document.getElementById("brandLogoInput").value.trim();
-  const bwVal = document.getElementById("footerBwLogoUrlInput")?.value.trim() || "";
-  brandLogoUrl = val;
-  footerBwLogoUrl = bwVal;
-  localStorage.setItem(STORAGE_LOGO, brandLogoUrl);
-  if (footerBwLogoUrl) {
-    localStorage.setItem(STORAGE_FOOTER_BW_LOGO, footerBwLogoUrl);
-  } else {
-    localStorage.removeItem(STORAGE_FOOTER_BW_LOGO);
-  }
+async function saveBrandLogo() {
+  brandLogoUrl = document.getElementById("brandLogoInput").value.trim();
+  footerBwLogoUrl = document.getElementById("footerBwLogoUrlInput")?.value.trim() || "";
+  await Promise.all([
+    saveConfigKey("brandLogoUrl", brandLogoUrl),
+    saveConfigKey("footerBwLogoUrl", footerBwLogoUrl)
+  ]);
   applyBrandLogo();
   alert("Logos salvas com sucesso!");
 }
 
-function clearBrandLogo() {
+async function clearBrandLogo() {
   brandLogoUrl = "";
   footerBwLogoUrl = "";
-  localStorage.removeItem(STORAGE_LOGO);
-  localStorage.removeItem(STORAGE_FOOTER_BW_LOGO);
+  await Promise.all([
+    saveConfigKey("brandLogoUrl", ""),
+    saveConfigKey("footerBwLogoUrl", "")
+  ]);
   const bwInput = document.getElementById("footerBwLogoUrlInput");
   if (bwInput) bwInput.value = "";
   applyBrandLogo();
@@ -1405,15 +1366,12 @@ function editSubcategory(cat, oldName) {
   document.getElementById("btnCancelSubcat").style.display = "inline-flex";
 }
 
-function saveSubcategory() {
+async function saveSubcategory() {
   const cat = document.getElementById("subcatParentSelect").value;
   const newName = document.getElementById("subcatNameInput").value.trim();
   const newImage = document.getElementById("subcatImageInput").value.trim();
 
-  if (!newName) {
-    alert("Informe o nome da marca / subcategoria.");
-    return;
-  }
+  if (!newName) return alert("Informe o nome da marca / subcategoria.");
 
   const list = subcategoriesMap[cat] || [];
 
@@ -1424,10 +1382,7 @@ function saveSubcategory() {
     const duplicate = (cat === origCat ? origList.filter(s => s.name !== oldName) : list).some(
       s => s.name.toLowerCase() === newName.toLowerCase()
     );
-    if (duplicate) {
-      alert("Já existe uma subcategoria com esse nome nessa categoria.");
-      return;
-    }
+    if (duplicate) return alert("Já existe uma subcategoria com esse nome nessa categoria.");
 
     if (cat === origCat) {
       subcategoriesMap[origCat] = origList.map(s =>
@@ -1441,27 +1396,28 @@ function saveSubcategory() {
       subcategoriesMap[cat] = [...list, { name: newName, image: newImage }];
     }
 
-    products = products.map(p =>
-      p.category === origCat && p.subcategory === oldName
-        ? { ...p, category: cat, subcategory: newName }
-        : p
-    );
+    const updatedProducts = [];
+    products = products.map(p => {
+      if (p.category === origCat && p.subcategory === oldName) {
+        const up = { ...p, category: cat, subcategory: newName };
+        updatedProducts.push(up);
+        return up;
+      }
+      return p;
+    });
 
-    if (activeSubcategory === oldName) {
-      activeSubcategory = newName;
+    if (activeSubcategory === oldName) activeSubcategory = newName;
+
+    for (const up of updatedProducts) {
+      await upsertProductDB(up);
     }
-
-    saveProducts();
-    saveSubcategories();
+    await saveConfigKey("subcategories", subcategoriesMap);
     cancelEditSubcategory();
   } else {
     const exists = list.some(s => s.name.toLowerCase() === newName.toLowerCase());
-    if (exists) {
-      alert("Essa subcategoria já existe nessa categoria.");
-      return;
-    }
+    if (exists) return alert("Essa subcategoria já existe nessa categoria.");
     subcategoriesMap[cat] = [...list, { name: newName, image: newImage }];
-    saveSubcategories();
+    await saveConfigKey("subcategories", subcategoriesMap);
     document.getElementById("subcatNameInput").value = "";
     clearSubcatImageField();
   }
@@ -1473,21 +1429,15 @@ function saveSubcategory() {
   renderAdmin();
 }
 
-function deleteSubcategory(cat, subName) {
+async function deleteSubcategory(cat, subName) {
   const list = subcategoriesMap[cat] || [];
-  if (list.length <= 1) {
-    alert("Cada categoria precisa manter pelo menos uma subcategoria.");
-    return;
-  }
+  if (list.length <= 1) return alert("Cada categoria precisa manter pelo menos uma subcategoria.");
 
   const inUse = products.some(p => p.category === cat && p.subcategory === subName);
-  if (inUse) {
-    alert("Existem produtos usando essa subcategoria. Edite esses produtos antes de excluir.");
-    return;
-  }
+  if (inUse) return alert("Existem produtos usando essa subcategoria. Edite esses produtos antes de excluir.");
 
   subcategoriesMap[cat] = list.filter(s => s.name !== subName);
-  saveSubcategories();
+  await saveConfigKey("subcategories", subcategoriesMap);
   if (activeSubcategory === subName) activeSubcategory = "Todas";
   renderCategories();
   populateProductSubcategories();
@@ -1644,9 +1594,7 @@ function changeQty(key, delta) {
   const item = cart.find(i => i.key === key);
   if (!item) return;
   item.qty += delta;
-  if (item.qty <= 0) {
-    cart = cart.filter(i => i.key !== key);
-  }
+  if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
   renderCart();
 }
 
@@ -1721,11 +1669,8 @@ function toggleTrocoField() {
   document.getElementById("trocoWrap").style.display = method === "Dinheiro" ? "block" : "none";
 }
 
-function sendOrderToWhatsApp() {
-  if (!cart.length) {
-    alert("Adicione pelo menos um produto ao carrinho antes de enviar.");
-    return;
-  }
+async function sendOrderToWhatsApp() {
+  if (!cart.length) return alert("Adicione pelo menos um produto ao carrinho antes de enviar.");
 
   const customerName = document.getElementById("customerName").value.trim();
   const customerAddress = document.getElementById("customerAddress").value.trim();
@@ -1734,8 +1679,7 @@ function sendOrderToWhatsApp() {
   const favoriteTeam = document.getElementById("favoriteTeamSelect").value;
 
   if (!customerName || !customerAddress) {
-    alert("Preencha o nome do cliente e o endereço de entrega.");
-    return;
+    return alert("Preencha o nome do cliente e o endereço de entrega.");
   }
 
   const subtotalValue = cart.reduce((acc, i) => acc + i.qty * i.price, 0);
@@ -1772,7 +1716,7 @@ function sendOrderToWhatsApp() {
   };
 
   orders.unshift(order);
-  saveOrders();
+  await insertOrderDB(order);
   updateOrdersBadge();
 
   const lines = [
@@ -1783,9 +1727,7 @@ function sendOrderToWhatsApp() {
     `Pagamento: *${paymentLabel}*`
   ];
 
-  if (favoriteTeam) {
-    lines.push(`Time do coração: *${favoriteTeam}*`);
-  }
+  if (favoriteTeam) lines.push(`Time do coração: *${favoriteTeam}*`);
 
   lines.push(
     ``,
@@ -1806,10 +1748,7 @@ function sendOrderToWhatsApp() {
     lines.push(`Desconto do time (*${favoriteTeam}*): -${formatBRL(teamCalc.discount)}`);
   }
 
-  lines.push(
-    ``,
-    `*Total: ${formatBRL(finalTotal)}*`
-  );
+  lines.push(``, `*Total: ${formatBRL(finalTotal)}*`);
 
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
   window.open(url, "_blank");
@@ -1834,22 +1773,12 @@ function computeDrinkSalesStats() {
   const salesMap = new Map();
 
   products.forEach(p => {
-    salesMap.set(p.name, {
-      name: p.name,
-      category: p.category,
-      qty: 0,
-      revenue: 0
-    });
+    salesMap.set(p.name, { name: p.name, category: p.category, qty: 0, revenue: 0 });
   });
 
   orders.forEach(o => {
     (o.items || []).forEach(item => {
-      const prev = salesMap.get(item.name) || {
-        name: item.name,
-        category: "Catálogo",
-        qty: 0,
-        revenue: 0
-      };
+      const prev = salesMap.get(item.name) || { name: item.name, category: "Catálogo", qty: 0, revenue: 0 };
       prev.qty += Number(item.qty || 0);
       prev.revenue += Number(item.qty || 0) * Number(item.price || 0);
       salesMap.set(item.name, prev);
@@ -1870,13 +1799,8 @@ function renderSalesCharts() {
     return;
   }
 
-  const topList = [...stats]
-    .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
-    .slice(0, 6);
-
-  const lowList = [...stats]
-    .sort((a, b) => a.qty - b.qty || a.revenue - b.revenue)
-    .slice(0, 6);
+  const topList = [...stats].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 6);
+  const lowList = [...stats].sort((a, b) => a.qty - b.qty || a.revenue - b.revenue).slice(0, 6);
 
   const maxTopQty = Math.max(1, ...topList.map(i => i.qty));
   const maxLowQty = Math.max(1, ...lowList.map(i => i.qty));
@@ -1889,9 +1813,7 @@ function renderSalesCharts() {
           <span>${item.name} <small class="muted-text">(${item.category})</small></span>
           <span>${item.qty} un. • ${formatBRL(item.revenue)}</span>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill-top" style="width: ${pct}%;"></div>
-        </div>
+        <div class="bar-track"><div class="bar-fill-top" style="width: ${pct}%;"></div></div>
       </div>
     `;
   }).join("");
@@ -1904,9 +1826,7 @@ function renderSalesCharts() {
           <span>${item.name} <small class="muted-text">(${item.category})</small></span>
           <span>${item.qty} un. • ${formatBRL(item.revenue)}</span>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill-low" style="width: ${pct}%;"></div>
-        </div>
+        <div class="bar-track"><div class="bar-fill-low" style="width: ${pct}%;"></div></div>
       </div>
     `;
   }).join("");
@@ -1950,7 +1870,7 @@ function cancelEditProduct() {
   clearProductForm();
 }
 
-function saveProductForm() {
+async function saveProductForm() {
   const name = document.getElementById("newProdName").value.trim();
   const category = document.getElementById("newProdCategory").value;
   const subcategory = document.getElementById("newProdSubcategory").value;
@@ -1961,73 +1881,52 @@ function saveProductForm() {
   const promoPrice = parseFloat(document.getElementById("newProdPromo").value) || 0;
   const promoLabel = document.getElementById("newProdPromoLabel").value.trim() || (promoPrice > 0 ? "Oferta da Semana" : "");
 
-  if (!name) {
-    alert("Informe o nome do produto.");
-    return;
-  }
-
-  if (!category || !subcategory) {
-    alert("Selecione a categoria e a subcategoria do produto.");
-    return;
-  }
-
+  if (!name) return alert("Informe o nome do produto.");
+  if (!category || !subcategory) return alert("Selecione a categoria e a subcategoria do produto.");
   if (warmPrice <= 0 && icePrice <= 0 && promoPrice <= 0) {
-    alert("Informe pelo menos um preço (Quente, Gelada ou Promocional).");
-    return;
+    return alert("Informe pelo menos um preço (Quente, Gelada ou Promocional).");
   }
+
+  let savedObj = null;
 
   if (editingProductId !== null) {
     const index = products.findIndex(p => p.id === editingProductId);
     if (index !== -1) {
-      products[index] = {
+      savedObj = {
         ...products[index],
-        name,
-        category,
-        subcategory,
-        size,
-        image,
-        warmPrice,
-        icePrice,
-        promoPrice,
-        promoLabel
+        name, category, subcategory, size, image,
+        warmPrice, icePrice, promoPrice, promoLabel
       };
+      products[index] = savedObj;
     }
   } else {
-    products.unshift({
+    savedObj = {
       id: Date.now(),
-      name,
-      category,
-      subcategory,
-      size,
-      image,
-      warmPrice,
-      icePrice,
-      promoPrice,
-      promoLabel
-    });
+      name, category, subcategory, size, image,
+      warmPrice, icePrice, promoPrice, promoLabel
+    };
+    products.unshift(savedObj);
   }
 
-  saveProducts();
+  if (savedObj) await upsertProductDB(savedObj);
   clearProductForm();
   renderProducts();
   renderAdmin();
 }
 
-function deleteProduct(id) {
-  if (editingProductId === id) {
-    clearProductForm();
-  }
+async function deleteProduct(id) {
+  if (editingProductId === id) clearProductForm();
   products = products.filter(p => p.id !== id);
-  saveProducts();
+  await deleteProductDB(id);
   renderProducts();
   renderAdmin();
 }
 
-function clearOrders() {
+async function clearOrders() {
   if (!orders.length) return;
-  if (confirm("Deseja apagar o histórico de pedidos salvos neste navegador?")) {
+  if (confirm("Deseja apagar o histórico de pedidos salvos no banco de dados?")) {
     orders = [];
-    saveOrders();
+    await clearOrdersDB();
     updateOrdersBadge();
     renderAdmin();
   }
@@ -2121,9 +2020,7 @@ function resendOrder(orderId) {
     `Endereço: ${o.customerAddress}`,
     `Pagamento: *${o.paymentMethod}*`
   ];
-  if (o.favoriteTeam) {
-    lines.push(`Time do coração: *${o.favoriteTeam}*`);
-  }
+  if (o.favoriteTeam) lines.push(`Time do coração: *${o.favoriteTeam}*`);
   lines.push(
     ``,
     ...o.items.map(i => {
@@ -2132,23 +2029,26 @@ function resendOrder(orderId) {
     }),
     ``
   );
-  if (o.couponCode) {
-    lines.push(`Cupom (*${o.couponCode}*): -${formatBRL(o.discount || 0)}`);
-  }
-  if (o.teamDiscount > 0) {
-    lines.push(`Desconto do time (*${o.favoriteTeam || "Time"}*): -${formatBRL(o.teamDiscount)}`);
-  }
+  if (o.couponCode) lines.push(`Cupom (*${o.couponCode}*): -${formatBRL(o.discount || 0)}`);
+  if (o.teamDiscount > 0) lines.push(`Desconto do time (*${o.favoriteTeam || "Time"}*): -${formatBRL(o.teamDiscount)}`);
   lines.push(`*Total: ${formatBRL(o.total)}*`);
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
 }
 
-// Inicialização
-applyBrandLogo();
-switchView("store");
-renderCouponBannerOnStore();
-populateTeamSelect();
-renderCategories();
-populateSubcatAdminSelects("Cervejas");
-renderProducts();
-renderCart();
-updateOrdersBadge();
+// =========================================================
+// INICIALIZAÇÃO ASSÍNCRONA COM SUPABASE
+// =========================================================
+async function initApp() {
+  await loadAllFromSupabase();
+  applyBrandLogo();
+  switchView("store");
+  renderCouponBannerOnStore();
+  populateTeamSelect();
+  renderCategories();
+  populateSubcatAdminSelects("Cervejas");
+  renderProducts();
+  renderCart();
+  updateOrdersBadge();
+}
+
+initApp();
