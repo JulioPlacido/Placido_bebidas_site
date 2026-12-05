@@ -226,7 +226,7 @@ header {
   font-size: 0.92rem;
 }
 
-/* Banner promocional grande entre Hero e Faixa de Avisos / Lista de Bebidas */
+/* Banner promocional grande com carrossel de até 5 imagens (7s) */
 .promo-hero-section {
   max-width: 1240px;
   margin: 16px auto 0;
@@ -249,6 +249,7 @@ header {
   height: auto;
   max-height: 360px;
   object-fit: cover;
+  transition: opacity 0.25s ease;
 }
 
 .promo-banner-caption {
@@ -266,6 +267,67 @@ header {
 .promo-banner-caption span {
   font-size: 0.86rem;
   color: #e2ecf8;
+}
+
+.hero-carousel-controls {
+  position: relative;
+}
+
+.hero-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(11, 37, 69, 0.72);
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.hero-nav-btn:hover {
+  background: var(--primary);
+  color: #0f172a;
+}
+
+.hero-nav-btn.prev {
+  left: 12px;
+}
+
+.hero-nav-btn.next {
+  right: 12px;
+}
+
+.hero-dots-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.hero-dot-btn {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.hero-dot-btn.active {
+  width: 24px;
+  background: var(--primary);
 }
 
 /* Faixa de avisos e banner condicional de cupom */
@@ -1604,5 +1666,15 @@ th {
 @media (max-width: 560px) {
   .footer-inner {
     grid-template-columns: 1fr;
+  }
+
+  .promo-banner-frame img {
+    max-height: 240px;
+  }
+
+  .hero-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
   }
 }
