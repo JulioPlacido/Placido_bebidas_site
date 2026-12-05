@@ -74,7 +74,7 @@ const FOOTER_MODAL_META = {
 
 const CATEGORIES = [
   "Cervejas", "Whisky", "Gins", "Copão", "Licor",
-  "Aperitivos", "Kits", "Churrasco", "Não Alcoólicos", "Refrigerantes"
+  "Aperitivos", "Não Alcoolicos", "Churrasco", "Energéticos", "Refrigerantes", "Kits"
 ];
 
 const BEER_SUBCATEGORIES = [
