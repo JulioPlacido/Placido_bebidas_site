@@ -100,9 +100,9 @@ const DEFAULT_SUBCATEGORIES = {
 };
 
 const DEFAULT_PRODUCTS = [
-  { id: 1, name: "Spaten", category: "Cervejas", subcategory: "Spaten", size: "350ml", image: "", warmPrice: 5.50, icePrice: 6.50, promoPrice: 4.99, promoLabel: "Oferta da Semana" },
-  { id: 2, name: "Jack Daniel's", category: "Whisky", subcategory: "Garrafa", size: "1L", image: "", warmPrice: 159.90, icePrice: 0, promoPrice: 0, promoLabel: "" },
-  { id: 3, name: "Água S/Gas", category: "Não Alcoólicos", subcategory: "Água", size: "510ml", image: "", warmPrice: 2.00, icePrice: 2.50, promoPrice: 0, promoLabel: "" }
+  { id: 1, name: "Spaten", category: "Cervejas", subcategory: "Spaten", size: "350ml", image: "", warmPrice: 5.50, icePrice: 6.50, promoPrice: 4.99, promoLabel: "Oferta da Semana", unavailable: false },
+  { id: 2, name: "Jack Daniel's", category: "Whisky", subcategory: "Garrafa", size: "1L", image: "", warmPrice: 159.90, icePrice: 0, promoPrice: 0, promoLabel: "", unavailable: false },
+  { id: 3, name: "Água S/Gas", category: "Não Alcoólicos", subcategory: "Água", size: "510ml", image: "", warmPrice: 2.00, icePrice: 2.50, promoPrice: 0, promoLabel: "", unavailable: false }
 ];
 
 const DEFAULT_TEAMS_NAMES = [
@@ -134,6 +134,26 @@ let fulfillmentMode = "delivery";
 let heroSlideIndex = 0;
 let heroCarouselTimer = null;
 let heroCarouselPaused = false;
+let unavailableNoticeTimer = null;
+
+function showUnavailableNotice() {
+  const banner = document.getElementById("unavailableNoticeBanner");
+  if (!banner) return;
+  banner.classList.add("open");
+  if (unavailableNoticeTimer) clearTimeout(unavailableNoticeTimer);
+  unavailableNoticeTimer = setTimeout(() => {
+    hideUnavailableNotice();
+  }, 3500);
+}
+
+function hideUnavailableNotice() {
+  const banner = document.getElementById("unavailableNoticeBanner");
+  if (banner) banner.classList.remove("open");
+  if (unavailableNoticeTimer) {
+    clearTimeout(unavailableNoticeTimer);
+    unavailableNoticeTimer = null;
+  }
+}
 
 function normalizeSubcatList(list, fallbackList) {
   const source = Array.isArray(list) && list.length ? list : fallbackList;
@@ -183,7 +203,8 @@ async function loadStoreData() {
         warmPrice: Number(r.warm_price || 0),
         icePrice: Number(r.ice_price || 0),
         promoPrice: Number(r.promo_price || 0),
-        promoLabel: r.promo_label || ""
+        promoLabel: r.promo_label || "",
+        unavailable: Boolean(r.unavailable)
       }));
     }
 
@@ -513,15 +534,17 @@ function applyBrandLogo() {
   const img = document.getElementById("brandLogoImg");
   const fallback = document.getElementById("brandFallback");
 
-  if (brandLogoUrl) {
-    img.src = brandLogoUrl;
-    img.style.display = "block";
-    fallback.style.display = "none";
+  const cleanLogo = String(brandLogoUrl || "").trim();
+  if (cleanLogo) {
     img.onerror = () => {
       img.style.display = "none";
       fallback.style.display = "block";
     };
+    img.src = cleanLogo;
+    img.style.display = "block";
+    fallback.style.display = "none";
   } else {
+    img.removeAttribute("src");
     img.style.display = "none";
     fallback.style.display = "block";
   }
@@ -727,6 +750,14 @@ function selectSubcategory(sub) {
 }
 
 function buildPriceRowsHtml(p) {
+  if (p.unavailable) {
+    return `
+      <div class="price-option-row unavailable-row">
+        <span class="opt-label promo">Item indisponível</span>
+      </div>
+    `;
+  }
+
   const rows = [];
 
   if (p.warmPrice > 0) {
@@ -790,16 +821,17 @@ function renderProducts() {
   }
 
   grid.innerHTML = filtered.map(p => {
-    const hasPromo = p.promoPrice > 0;
+    const hasPromo = !p.unavailable && p.promoPrice > 0;
     const imgHtml = p.image
       ? `<img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="no-img-placeholder" style="display:none;">Sem imagem</span>`
       : `<span class="no-img-placeholder">Sem imagem</span>`;
 
     return `
-      <article class="product-card">
+      <article class="product-card ${p.unavailable ? "is-unavailable" : ""}" ${p.unavailable ? `onclick="showUnavailableNotice()"` : ""}>
         <div class="product-img-wrap">
           ${imgHtml}
           ${hasPromo ? `<span class="promo-ribbon">${p.promoLabel || "Oferta da Semana"}</span>` : ""}
+          ${p.unavailable ? `<span class="unavailable-ribbon">Item indisponível</span>` : ""}
         </div>
         <div class="product-body">
           <div class="badges-row">
@@ -961,6 +993,12 @@ function updateTeamSelectionPreview() {
 function addToCart(productId, optionName, unitPrice) {
   const prod = products.find(p => p.id === productId);
   if (!prod) return;
+
+  if (prod.unavailable) {
+    showUnavailableNotice();
+    return;
+  }
+
   const cartKey = `${productId}__${optionName}`;
   const existing = cart.find(item => item.key === cartKey);
 
@@ -984,6 +1022,15 @@ function addToCart(productId, optionName, unitPrice) {
 function changeQty(key, delta) {
   const item = cart.find(i => i.key === key);
   if (!item) return;
+
+  if (delta > 0) {
+    const prod = products.find(p => p.id === item.id);
+    if (prod?.unavailable) {
+      showUnavailableNotice();
+      return;
+    }
+  }
+
   item.qty += delta;
   if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
   renderCart();
@@ -1075,6 +1122,15 @@ function toggleTrocoField() {
 
 async function sendOrderToWhatsApp() {
   if (!cart.length) return alert("Adicione pelo menos um produto à cestinha antes de enviar.");
+
+  const hasUnavailableItem = cart.some(item => {
+    const prod = products.find(p => p.id === item.id);
+    return Boolean(prod?.unavailable);
+  });
+  if (hasUnavailableItem) {
+    showUnavailableNotice();
+    return;
+  }
 
   const customerName = document.getElementById("customerName").value.trim();
   const customerAddressInput = document.getElementById("customerAddress").value.trim();

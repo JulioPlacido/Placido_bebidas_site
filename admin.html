@@ -397,6 +397,14 @@
               <label for="newProdPromoLabel">Rótulo da Promoção</label>
               <input type="text" id="newProdPromoLabel" placeholder="Ex: Oferta da Semana" />
             </div>
+
+            <div class="field">
+              <label for="newProdAvailability">Disponibilidade na loja</label>
+              <select id="newProdAvailability">
+                <option value="available">Disponível</option>
+                <option value="unavailable">Indisponível</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-actions">
@@ -411,6 +419,7 @@
                   <th>Foto</th>
                   <th>Produto</th>
                   <th>Categoria / Subcategoria</th>
+                  <th>Status</th>
                   <th>Quente</th>
                   <th>Gelada</th>
                   <th>Promocional</th>
@@ -618,24 +627,33 @@
         <div class="admin-card">
           <div class="admin-header">
             <div>
-              <h3>Logo do Topo e Logo P&amp;B do Rodapé</h3>
-              <small class="muted-text">Defina a logo principal e, se quiser, uma imagem específica para o selo P&amp;B do rodapé</small>
+              <h3>Logo do Topo (Plácido Bebidas) &amp; Logo P&amp;B do Rodapé</h3>
+              <small class="muted-text">Escolha ou troque a logo do topo a qualquer momento (por link ou arquivo do dispositivo)</small>
             </div>
           </div>
 
           <div class="footer-admin-grid">
             <div class="field">
-              <label for="brandLogoInput">Logo principal do topo (URL)</label>
-              <input type="url" id="brandLogoInput" placeholder="https://exemplo.com/minha-logo.png" />
+              <label for="brandLogoInput">Logo do topo — Link (URL ou Base64)</label>
+              <input type="text" id="brandLogoInput" placeholder="https://exemplo.com/logo.png ou logo.png" oninput="updateBrandLogoPreview()" />
             </div>
             <div class="field">
-              <label for="footerBwLogoUrlInput">Logo P&amp;B do rodapé (URL ou Base64 — opcional)</label>
-              <input type="text" id="footerBwLogoUrlInput" placeholder="Deixe vazio para usar a logo principal em P&B" oninput="updateFooterBwPreview()" />
+              <label for="brandLogoFileInput">Logo do topo — Escolher imagem do dispositivo</label>
+              <input type="file" id="brandLogoFileInput" accept="image/*" onchange="handleBrandLogoFileUpload(event)" />
             </div>
             <div class="field">
-              <label for="footerBwLogoFileInput">Enviar imagem para a logo P&amp;B do rodapé</label>
+              <label for="footerBwLogoUrlInput">Logo P&amp;B do rodapé — Link (opcional)</label>
+              <input type="text" id="footerBwLogoUrlInput" placeholder="Deixe vazio para usar a logo do topo em P&B" oninput="updateFooterBwPreview()" />
+            </div>
+            <div class="field">
+              <label for="footerBwLogoFileInput">Logo P&amp;B do rodapé — Escolher imagem</label>
               <input type="file" id="footerBwLogoFileInput" accept="image/*" onchange="handleFooterBwUpload(event)" />
             </div>
+          </div>
+
+          <div class="subcat-preview-strip" id="brandLogoPreviewWrap" style="display: none; margin-top: 12px;">
+            <small class="muted-text">Prévia da logo do topo (Plácido Bebidas):</small>
+            <img id="brandLogoPreviewImg" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;" alt="Prévia da logo do topo" />
           </div>
 
           <div class="subcat-preview-strip" id="footerBwPreviewWrap" style="display: none; margin-top: 12px;">
@@ -644,7 +662,7 @@
           </div>
 
           <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveBrandLogo()">Salvar Logos</button>
+            <button type="button" class="btn btn-primary" onclick="saveBrandLogo()">Salvar Logo do Topo</button>
             <button type="button" class="btn" onclick="clearFooterBwLogo()">Limpar Logo P&amp;B do Rodapé</button>
             <button type="button" class="btn" onclick="clearBrandLogo()">Restaurar PB Padrão</button>
           </div>

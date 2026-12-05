@@ -562,6 +562,11 @@ header {
   justify-content: space-between;
 }
 
+.product-card.is-unavailable {
+  opacity: 0.84;
+  cursor: not-allowed;
+}
+
 .product-img-wrap {
   position: relative;
   height: 165px;
@@ -591,6 +596,19 @@ header {
   left: 10px;
   background: var(--danger);
   color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.unavailable-ribbon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #0f172a;
+  color: #fca5a5;
   font-size: 0.72rem;
   font-weight: 800;
   padding: 4px 9px;
@@ -668,6 +686,13 @@ header {
 .price-option-row.promo-row {
   background: #fff1f2;
   border: 1px solid #fecdd3;
+}
+
+.price-option-row.unavailable-row {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  justify-content: center;
+  padding: 8px;
 }
 
 .opt-label {
@@ -1526,8 +1551,8 @@ header {
 }
 
 .status-inactive {
-  background: #f1f5f9;
-  color: #64748b;
+  background: #ffe4e6;
+  color: #9f1239;
 }
 
 .teams-admin-grid {

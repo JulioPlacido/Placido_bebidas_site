@@ -97,9 +97,9 @@ const DEFAULT_SUBCATEGORIES = {
 };
 
 const DEFAULT_PRODUCTS = [
-  { id: 1, name: "Spaten", category: "Cervejas", subcategory: "Spaten", size: "350ml", image: "", warmPrice: 5.50, icePrice: 6.50, promoPrice: 4.99, promoLabel: "Oferta da Semana" },
-  { id: 2, name: "Jack Daniel's", category: "Whisky", subcategory: "Garrafa", size: "1L", image: "", warmPrice: 159.90, icePrice: 0, promoPrice: 0, promoLabel: "" },
-  { id: 3, name: "Água S/Gas", category: "Não Alcoólicos", subcategory: "Água", size: "510ml", image: "", warmPrice: 2.00, icePrice: 2.50, promoPrice: 0, promoLabel: "" }
+  { id: 1, name: "Spaten", category: "Cervejas", subcategory: "Spaten", size: "350ml", image: "", warmPrice: 5.50, icePrice: 6.50, promoPrice: 4.99, promoLabel: "Oferta da Semana", unavailable: false },
+  { id: 2, name: "Jack Daniel's", category: "Whisky", subcategory: "Garrafa", size: "1L", image: "", warmPrice: 159.90, icePrice: 0, promoPrice: 0, promoLabel: "", unavailable: false },
+  { id: 3, name: "Água S/Gas", category: "Não Alcoólicos", subcategory: "Água", size: "510ml", image: "", warmPrice: 2.00, icePrice: 2.50, promoPrice: 0, promoLabel: "", unavailable: false }
 ];
 
 const DEFAULT_TEAMS_NAMES = [
@@ -137,7 +137,7 @@ async function saveConfigKey(key, value) {
 }
 
 async function upsertProductDB(prod) {
-  const { error } = await sb.from("products").upsert({
+  const payload = {
     id: prod.id,
     name: prod.name,
     category: prod.category,
@@ -147,9 +147,16 @@ async function upsertProductDB(prod) {
     warm_price: Number(prod.warmPrice || 0),
     ice_price: Number(prod.icePrice || 0),
     promo_price: Number(prod.promoPrice || 0),
-    promo_label: prod.promoLabel || ""
-  }, { onConflict: "id" });
-  if (error) console.error("Erro ao salvar produto:", error);
+    promo_label: prod.promoLabel || "",
+    unavailable: Boolean(prod.unavailable)
+  };
+
+  const { error } = await sb.from("products").upsert(payload, { onConflict: "id" });
+  if (error) {
+    const { unavailable, ...withoutUnavailable } = payload;
+    const { error: fallbackError } = await sb.from("products").upsert(withoutUnavailable, { onConflict: "id" });
+    if (fallbackError) console.error("Erro ao salvar produto:", fallbackError);
+  }
 }
 
 async function deleteProductDB(id) {
@@ -228,7 +235,8 @@ async function loadAllFromSupabase() {
         warmPrice: Number(r.warm_price || 0),
         icePrice: Number(r.ice_price || 0),
         promoPrice: Number(r.promo_price || 0),
-        promoLabel: r.promo_label || ""
+        promoLabel: r.promo_label || "",
+        unavailable: Boolean(r.unavailable)
       }));
     } else if (!prodRes.error) {
       for (const p of DEFAULT_PRODUCTS) await upsertProductDB(p);
@@ -521,12 +529,41 @@ async function saveBasketAndPaymentSettings() {
   alert("Configurações da cestinha e formas de pagamento salvas!");
 }
 
+function updateBrandLogoPreview() {
+  const url = document.getElementById("brandLogoInput")?.value.trim() || "";
+  const wrap = document.getElementById("brandLogoPreviewWrap");
+  const img = document.getElementById("brandLogoPreviewImg");
+  if (!wrap || !img) return;
+
+  if (!url) {
+    wrap.style.display = "none";
+    img.src = "";
+    return;
+  }
+
+  img.src = url;
+  wrap.style.display = "flex";
+}
+
+function handleBrandLogoFileUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || "");
+    const inputEl = document.getElementById("brandLogoInput");
+    if (inputEl) inputEl.value = dataUrl;
+    updateBrandLogoPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
 function applyBrandLogo() {
   const img = document.getElementById("brandLogoImg");
   const fallback = document.getElementById("brandFallback");
   const input = document.getElementById("brandLogoInput");
 
-  if (input) input.value = brandLogoUrl;
+  if (input) input.value = brandLogoUrl || "";
 
   if (brandLogoUrl) {
     img.src = brandLogoUrl;
@@ -541,18 +578,19 @@ function applyBrandLogo() {
     fallback.style.display = "block";
   }
 
+  updateBrandLogoPreview();
   updateFooterBwPreview();
 }
 
 async function saveBrandLogo() {
-  brandLogoUrl = document.getElementById("brandLogoInput").value.trim();
+  brandLogoUrl = document.getElementById("brandLogoInput")?.value.trim() || "";
   footerBwLogoUrl = document.getElementById("footerBwLogoUrlInput")?.value.trim() || "";
   await Promise.all([
     saveConfigKey("brandLogoUrl", brandLogoUrl),
     saveConfigKey("footerBwLogoUrl", footerBwLogoUrl)
   ]);
   applyBrandLogo();
-  alert("Logos salvas com sucesso!");
+  alert("Logo do topo salva com sucesso!");
 }
 
 async function clearBrandLogo() {
@@ -562,7 +600,11 @@ async function clearBrandLogo() {
     saveConfigKey("brandLogoUrl", ""),
     saveConfigKey("footerBwLogoUrl", "")
   ]);
+  const logoInput = document.getElementById("brandLogoInput");
+  const logoFile = document.getElementById("brandLogoFileInput");
   const bwInput = document.getElementById("footerBwLogoUrlInput");
+  if (logoInput) logoInput.value = "";
+  if (logoFile) logoFile.value = "";
   if (bwInput) bwInput.value = "";
   applyBrandLogo();
 }
@@ -860,6 +902,7 @@ function populateFooterAdminInputs() {
 
   updateCouponBannerPreview();
   updateFooterBannerPreview();
+  updateBrandLogoPreview();
   updateFooterBwPreview();
   updateSocialPreviews();
 }
@@ -1284,6 +1327,7 @@ function renderSubcatManagerList() {
 function clearProductForm() {
   ["newProdName", "newProdSize", "newProdImage", "newProdWarm", "newProdIce", "newProdPromo", "newProdPromoLabel"]
     .forEach(id => { document.getElementById(id).value = ""; });
+  document.getElementById("newProdAvailability").value = "available";
   editingProductId = null;
   document.getElementById("formTitle").textContent = "Cadastrar Produto no Catálogo";
   document.getElementById("btnSaveProduct").textContent = "+ Salvar Produto na Loja";
@@ -1306,6 +1350,7 @@ function editProduct(id) {
   document.getElementById("newProdIce").value = prod.icePrice > 0 ? prod.icePrice : "";
   document.getElementById("newProdPromo").value = prod.promoPrice > 0 ? prod.promoPrice : "";
   document.getElementById("newProdPromoLabel").value = prod.promoLabel || "";
+  document.getElementById("newProdAvailability").value = prod.unavailable ? "unavailable" : "available";
 
   document.getElementById("formTitle").textContent = `Editando Produto: ${prod.name}`;
   document.getElementById("btnSaveProduct").textContent = "Salvar Alterações";
@@ -1328,6 +1373,7 @@ async function saveProductForm() {
   const icePrice = parseFloat(document.getElementById("newProdIce").value) || 0;
   const promoPrice = parseFloat(document.getElementById("newProdPromo").value) || 0;
   const promoLabel = document.getElementById("newProdPromoLabel").value.trim() || (promoPrice > 0 ? "Oferta da Semana" : "");
+  const unavailable = document.getElementById("newProdAvailability").value === "unavailable";
 
   if (!name) return alert("Informe o nome do produto.");
   if (!category || !subcategory) return alert("Selecione a categoria e a subcategoria do produto.");
@@ -1340,16 +1386,25 @@ async function saveProductForm() {
   if (editingProductId !== null) {
     const index = products.findIndex(p => p.id === editingProductId);
     if (index !== -1) {
-      savedObj = { ...products[index], name, category, subcategory, size, image, warmPrice, icePrice, promoPrice, promoLabel };
+      savedObj = { ...products[index], name, category, subcategory, size, image, warmPrice, icePrice, promoPrice, promoLabel, unavailable };
       products[index] = savedObj;
     }
   } else {
-    savedObj = { id: Date.now(), name, category, subcategory, size, image, warmPrice, icePrice, promoPrice, promoLabel };
+    savedObj = { id: Date.now(), name, category, subcategory, size, image, warmPrice, icePrice, promoPrice, promoLabel, unavailable };
     products.unshift(savedObj);
   }
 
   if (savedObj) await upsertProductDB(savedObj);
   clearProductForm();
+  renderAdmin();
+}
+
+async function toggleProductAvailability(id) {
+  const index = products.findIndex(p => p.id === id);
+  if (index === -1) return;
+  const updated = { ...products[index], unavailable: !products[index].unavailable };
+  products[index] = updated;
+  await upsertProductDB(updated);
   renderAdmin();
 }
 
@@ -1495,11 +1550,19 @@ function renderAdmin() {
         <strong>${p.category}</strong>
         <div class="muted-text" style="font-size: 0.78rem;">${p.subcategory || "—"}</div>
       </td>
+      <td>
+        <span class="status-pill ${p.unavailable ? "status-inactive" : "status-active"}">
+          ${p.unavailable ? "Indisponível" : "Disponível"}
+        </span>
+      </td>
       <td>${p.warmPrice > 0 ? formatBRL(p.warmPrice) : "—"}</td>
       <td>${p.icePrice > 0 ? formatBRL(p.icePrice) : "—"}</td>
       <td>${p.promoPrice > 0 ? `${formatBRL(p.promoPrice)} (${p.promoLabel || "Promo"})` : "—"}</td>
       <td>
         <div class="table-actions">
+          <button class="btn btn-sm ${p.unavailable ? "btn-primary" : ""}" onclick="toggleProductAvailability(${p.id})">
+            ${p.unavailable ? "Tornar Disponível" : "Tornar Indisponível"}
+          </button>
           <button class="btn btn-edit btn-sm" onclick="editProduct(${p.id})">Editar</button>
           <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Excluir</button>
         </div>
