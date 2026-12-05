@@ -2,7 +2,7 @@
 // CONFIGURAÇÃO DO SUPABASE — PLÁCIDO BEBIDAS
 // =========================================================
 const SUPABASE_URL = "https://saqthyehjfjthnpatzia.supabase.co";
-const SUPABASE_KEY = "sb_publishable_26tGfj9qs9rUghUwk0r7AQ_nJhO8frr";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhcXRoeWVoamZqdGhucGF0emlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTQ2MzMsImV4cCI6MjExMjAzMDYzM30.dHzE7ohC4br4kUA_eBpZh5x1-f4n_sp_1So4VPuOBR0";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Altere para o número oficial da Plácido Bebidas com DDI + DDD
