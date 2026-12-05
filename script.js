@@ -4,6 +4,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const WHATSAPP_NUMBER = "5535920021388";
 const DEFAULT_DRINKS_BANNER_SRC = "bebidas-fundo-azul.jpg";
+const HERO_SLIDE_INTERVAL_MS = 7000;
+const MAX_HERO_SLIDES = 5;
 
 const DEFAULT_BASKET_CONFIG = {
   enableDelivery: true,
@@ -22,6 +24,7 @@ const DEFAULT_BASKET_CONFIG = {
 };
 
 const DEFAULT_FOOTER_SETTINGS = {
+  heroSlides: [],
   heroBannerImage: "",
   heroBannerTitle: "",
   heroBannerSubtitle: "",
@@ -128,12 +131,37 @@ let activeCategory = "Todos";
 let activeSubcategory = "Todas";
 let fulfillmentMode = "delivery";
 
+let heroSlideIndex = 0;
+let heroCarouselTimer = null;
+let heroCarouselPaused = false;
+
 function normalizeSubcatList(list, fallbackList) {
   const source = Array.isArray(list) && list.length ? list : fallbackList;
   return source.map(item => {
     if (typeof item === "string") return { name: item, image: "" };
     return { name: String(item?.name || "").trim(), image: String(item?.image || "").trim() };
   }).filter(item => item.name);
+}
+
+function normalizeHeroSlides(cfg) {
+  const rawList = Array.isArray(cfg?.heroSlides) ? cfg.heroSlides : [];
+  const clean = rawList
+    .map(s => ({
+      image: String(s?.image || "").trim(),
+      title: String(s?.title || "").trim(),
+      subtitle: String(s?.subtitle || "").trim()
+    }))
+    .filter(s => s.image)
+    .slice(0, MAX_HERO_SLIDES);
+
+  if (!clean.length && String(cfg?.heroBannerImage || "").trim()) {
+    clean.push({
+      image: String(cfg.heroBannerImage || "").trim(),
+      title: String(cfg.heroBannerTitle || "").trim(),
+      subtitle: String(cfg.heroBannerSubtitle || "").trim()
+    });
+  }
+  return clean;
 }
 
 async function loadStoreData() {
@@ -187,6 +215,7 @@ async function loadStoreData() {
         footerSettings = {
           ...DEFAULT_FOOTER_SETTINGS,
           ...cfgMap.footerSettings,
+          heroSlides: normalizeHeroSlides(cfgMap.footerSettings),
           bannerImage: cfgMap.footerSettings.bannerImage?.trim()
             ? cfgMap.footerSettings.bannerImage
             : DEFAULT_DRINKS_BANNER_SRC
@@ -376,6 +405,110 @@ function calculateCardFeeAndDetails(amountAfterDiscounts) {
   };
 }
 
+function getActiveHeroSlides() {
+  const slides = normalizeHeroSlides(footerSettings).filter(s => !s._broken);
+  return slides.slice(0, MAX_HERO_SLIDES);
+}
+
+function renderHeroSlideAt(index) {
+  const promoSection = document.getElementById("promoHeroSection");
+  const promoImg = document.getElementById("promoHeroImg");
+  const promoCaptionWrap = document.getElementById("promoHeroCaptionWrap");
+  const promoTitleEl = document.getElementById("promoHeroTitle");
+  const promoSubtitleEl = document.getElementById("promoHeroSubtitle");
+  const prevBtn = document.getElementById("heroPrevBtn");
+  const nextBtn = document.getElementById("heroNextBtn");
+  const dotsRow = document.getElementById("heroDotsRow");
+
+  const slides = getActiveHeroSlides();
+  if (!promoSection || !promoImg) return;
+
+  if (!slides.length) {
+    stopHeroCarousel();
+    promoSection.style.display = "none";
+    promoImg.src = "";
+    if (dotsRow) dotsRow.innerHTML = "";
+    return;
+  }
+
+  heroSlideIndex = ((index % slides.length) + slides.length) % slides.length;
+  const current = slides[heroSlideIndex];
+
+  promoSection.style.display = "block";
+  promoImg.src = current.image;
+  promoImg.onerror = () => {
+    current._broken = true;
+    const remaining = getActiveHeroSlides();
+    if (!remaining.length) {
+      stopHeroCarousel();
+      promoSection.style.display = "none";
+    } else {
+      renderHeroSlideAt(heroSlideIndex);
+      startHeroCarousel();
+    }
+  };
+
+  if (promoCaptionWrap && promoTitleEl && promoSubtitleEl) {
+    if (current.title || current.subtitle) {
+      promoCaptionWrap.style.display = "block";
+      promoTitleEl.textContent = current.title || "";
+      promoSubtitleEl.textContent = current.subtitle || "";
+    } else {
+      promoCaptionWrap.style.display = "none";
+    }
+  }
+
+  const multiple = slides.length > 1;
+  if (prevBtn) prevBtn.style.display = multiple ? "inline-flex" : "none";
+  if (nextBtn) nextBtn.style.display = multiple ? "inline-flex" : "none";
+
+  if (dotsRow) {
+    dotsRow.innerHTML = multiple
+      ? slides.map((_, idx) => `<button type="button" class="hero-dot-btn ${idx === heroSlideIndex ? "active" : ""}" onclick="goToHeroSlide(${idx})" aria-label="Slide ${idx + 1}"></button>`).join("")
+      : "";
+  }
+}
+
+function goToHeroSlide(idx) {
+  renderHeroSlideAt(idx);
+  startHeroCarousel();
+}
+
+function nextHeroSlide() {
+  goToHeroSlide(heroSlideIndex + 1);
+}
+
+function prevHeroSlide() {
+  goToHeroSlide(heroSlideIndex - 1);
+}
+
+function stopHeroCarousel() {
+  if (heroCarouselTimer) {
+    clearInterval(heroCarouselTimer);
+    heroCarouselTimer = null;
+  }
+}
+
+function startHeroCarousel() {
+  stopHeroCarousel();
+  const slides = getActiveHeroSlides();
+  if (slides.length <= 1 || heroCarouselPaused) return;
+  heroCarouselTimer = setInterval(() => {
+    if (!heroCarouselPaused) {
+      renderHeroSlideAt(heroSlideIndex + 1);
+    }
+  }, HERO_SLIDE_INTERVAL_MS);
+}
+
+function pauseHeroCarousel() {
+  heroCarouselPaused = true;
+}
+
+function resumeHeroCarousel() {
+  heroCarouselPaused = false;
+  startHeroCarousel();
+}
+
 function applyBrandLogo() {
   const img = document.getElementById("brandLogoImg");
   const fallback = document.getElementById("brandFallback");
@@ -428,35 +561,8 @@ function renderSocialLinksBar() {
 }
 
 function renderFooterAndBanner() {
-  const promoSection = document.getElementById("promoHeroSection");
-  const promoImg = document.getElementById("promoHeroImg");
-  const promoCaptionWrap = document.getElementById("promoHeroCaptionWrap");
-  const promoTitleEl = document.getElementById("promoHeroTitle");
-  const promoSubtitleEl = document.getElementById("promoHeroSubtitle");
-
-  const activeHeroSrc = String(footerSettings.heroBannerImage || "").trim();
-  if (promoSection && promoImg) {
-    if (activeHeroSrc) {
-      promoSection.style.display = "block";
-      promoImg.src = activeHeroSrc;
-      promoImg.onerror = () => { promoSection.style.display = "none"; };
-
-      const hasHeroTitle = Boolean(String(footerSettings.heroBannerTitle || "").trim());
-      const hasHeroSub = Boolean(String(footerSettings.heroBannerSubtitle || "").trim());
-      if (promoCaptionWrap && promoTitleEl && promoSubtitleEl) {
-        if (hasHeroTitle || hasHeroSub) {
-          promoCaptionWrap.style.display = "block";
-          promoTitleEl.textContent = footerSettings.heroBannerTitle || "";
-          promoSubtitleEl.textContent = footerSettings.heroBannerSubtitle || "";
-        } else {
-          promoCaptionWrap.style.display = "none";
-        }
-      }
-    } else {
-      promoSection.style.display = "none";
-      promoImg.src = "";
-    }
-  }
+  renderHeroSlideAt(heroSlideIndex);
+  startHeroCarousel();
 
   const bannerSection = document.getElementById("footerBannerSection");
   const bannerImg = document.getElementById("footerBannerImg");

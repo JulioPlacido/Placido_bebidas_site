@@ -5,20 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plácido Bebidas — Painel de Controle</title>
   <link rel="stylesheet" href="style.css" />
-  <style>
-    .installments-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .order-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-  </style>
 </head>
 <body>
 
@@ -91,7 +77,7 @@
         </button>
       </nav>
 
-      <!-- ABA RESUMO (EDITÁVEL A QUALQUER MOMENTO) -->
+      <!-- ABA RESUMO -->
       <div class="admin-tab-panel active" id="adminTab-summary">
         <div class="stats-grid">
           <div class="stat-box">
@@ -191,7 +177,7 @@
         </div>
       </div>
 
-      <!-- ABA PEDIDOS SEPARADA -->
+      <!-- ABA PEDIDOS -->
       <div class="admin-tab-panel" id="adminTab-orders">
         <div class="admin-card">
           <div class="admin-header">
@@ -315,7 +301,7 @@
         </div>
       </div>
 
-      <!-- DEMAIS ABAS -->
+      <!-- CATÁLOGO & MARCAS -->
       <div class="admin-tab-panel" id="adminTab-catalog">
         <div class="admin-card" id="subcatManagerCard">
           <div class="admin-header">
@@ -437,6 +423,7 @@
         </div>
       </div>
 
+      <!-- CUPONS -->
       <div class="admin-tab-panel" id="adminTab-coupons">
         <div class="admin-card">
           <div class="admin-header">
@@ -526,6 +513,7 @@
         </div>
       </div>
 
+      <!-- TIMES -->
       <div class="admin-tab-panel" id="adminTab-teams">
         <div class="admin-card">
           <div class="admin-header">
@@ -570,42 +558,22 @@
         </div>
       </div>
 
+      <!-- RODAPÉ, INSTITUCIONAIS & BEBIDAS -->
       <div class="admin-tab-panel" id="adminTab-footer">
         <div class="admin-card">
           <div class="admin-header">
             <div>
-              <h3>Banner Grande na Tela Inicial (Entre "Peça sua bebida" e a Lista de Bebidas)</h3>
-              <small class="muted-text">Exibido logo abaixo do topo inicial na loja; se deixar a imagem vazia, fica oculto</small>
+              <h3>Banner Grande na Tela Inicial — Carrossel de Até 5 Imagens (Troca a Cada 7s)</h3>
+              <small class="muted-text">Adicione de 1 a 5 imagens (URL ou arquivo do dispositivo) com título e subtítulo opcionais</small>
             </div>
           </div>
 
-          <div class="footer-admin-grid">
-            <div class="field">
-              <label for="heroBannerUrlInput">Link do banner inicial (URL ou Base64)</label>
-              <input type="text" id="heroBannerUrlInput" placeholder="https://exemplo.com/banner-inicial.jpg" oninput="updateHeroBannerPreview()" />
-            </div>
-            <div class="field">
-              <label for="heroBannerFileInput">Enviar imagem do dispositivo</label>
-              <input type="file" id="heroBannerFileInput" accept="image/*" onchange="handleHeroBannerUpload(event)" />
-            </div>
-            <div class="field">
-              <label for="heroBannerTitleInput">Título sobre o banner inicial (opcional)</label>
-              <input type="text" id="heroBannerTitleInput" placeholder="Ex: Sextou com cerveja trincando!" />
-            </div>
-            <div class="field">
-              <label for="heroBannerSubtitleInput">Subtítulo sobre o banner inicial (opcional)</label>
-              <input type="text" id="heroBannerSubtitleInput" placeholder="Ex: Peça agora e receba rapidinho" />
-            </div>
-          </div>
-
-          <div class="subcat-preview-strip" id="heroBannerPreviewWrap" style="display: none; margin-top: 12px;">
-            <small class="muted-text">Prévia do banner inicial:</small>
-            <img id="heroBannerPreviewImg" alt="Prévia do banner inicial" />
-          </div>
+          <div id="heroSlidesAdminList"></div>
 
           <div class="form-actions" style="margin-top: 14px;">
-            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Banner Inicial</button>
-            <button type="button" class="btn" onclick="clearHeroBanner()">Ocultar / Limpar Banner Inicial</button>
+            <button type="button" class="btn" id="btnAddHeroSlide" onclick="addHeroSlideItem()">+ Adicionar Imagem (até 5)</button>
+            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Carrossel Inicial</button>
+            <button type="button" class="btn" onclick="clearHeroBanner()">Limpar Todas as Imagens</button>
           </div>
         </div>
 

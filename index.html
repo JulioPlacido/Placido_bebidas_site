@@ -135,14 +135,17 @@
       </div>
     </section>
 
-    <section class="promo-hero-section" id="promoHeroSection" style="display: none;" aria-label="Banner promocional em destaque">
-      <div class="promo-banner-frame">
+    <section class="promo-hero-section" id="promoHeroSection" style="display: none;" aria-label="Banner promocional em destaque" onmouseenter="pauseHeroCarousel()" onmouseleave="resumeHeroCarousel()">
+      <div class="promo-banner-frame hero-carousel-controls">
         <img id="promoHeroImg" alt="Destaque Plácido Bebidas" />
+        <button type="button" class="hero-nav-btn prev" id="heroPrevBtn" onclick="prevHeroSlide()" aria-label="Imagem anterior">‹</button>
+        <button type="button" class="hero-nav-btn next" id="heroNextBtn" onclick="nextHeroSlide()" aria-label="Próxima imagem">›</button>
         <div class="promo-banner-caption" id="promoHeroCaptionWrap" style="display: none;">
           <strong id="promoHeroTitle"></strong>
           <span id="promoHeroSubtitle"></span>
         </div>
       </div>
+      <div class="hero-dots-row" id="heroDotsRow"></div>
     </section>
 
     <section class="highlights-strip" id="highlightsStrip" aria-label="Destaques e avisos da loja">
