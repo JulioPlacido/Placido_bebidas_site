@@ -73,8 +73,8 @@ const FOOTER_MODAL_META = {
 };
 
 const CATEGORIES = [
-  "Cervejas", "Whisky", "Gins", "Copão", "Licor",
-  "Aperitivos", "Não Alcoolicos", "Churrasco", "Energéticos", "Refrigerantes", "Kits"
+  "Cervejas", "Whisky", "Gins", "Cachaças", "Licor",
+  "Copão", "Energéticos", "Refrigerantes", "Não Alcoolicosco", "Aperitivos", "Kits Churrasco"
 ];
 
 const BEER_SUBCATEGORIES = [
