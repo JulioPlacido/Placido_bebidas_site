@@ -11,6 +11,9 @@ const DEFAULT_ADMIN_PASSWORD = "placido123";
 const DEFAULT_DRINKS_BANNER_SRC = "bebidas-fundo-azul.jpg";
 
 const DEFAULT_FOOTER_SETTINGS = {
+  heroBannerImage: "",
+  heroBannerTitle: "",
+  heroBannerSubtitle: "",
   bannerImage: DEFAULT_DRINKS_BANNER_SRC,
   bannerTitle: "",
   bannerSubtitle: "",
@@ -243,7 +246,6 @@ async function loadAllFromSupabase() {
       sb.from("store_config").select("*")
     ]);
 
-    // 1. Produtos (se o banco estiver vazio pela primeira vez, popula com os padrões)
     if (prodRes.data && prodRes.data.length > 0) {
       products = prodRes.data.map(r => ({
         id: Number(r.id),
@@ -264,7 +266,6 @@ async function loadAllFromSupabase() {
       products = [...DEFAULT_PRODUCTS];
     }
 
-    // 2. Pedidos
     if (ordRes.data) {
       orders = ordRes.data.map(r => ({
         id: r.id,
@@ -283,7 +284,6 @@ async function loadAllFromSupabase() {
       }));
     }
 
-    // 3. Cupons
     if (coupRes.data) {
       coupons = coupRes.data.map(r => ({
         id: Number(r.id),
@@ -295,7 +295,6 @@ async function loadAllFromSupabase() {
       }));
     }
 
-    // 4. Configurações Gerais
     if (cfgRes.data) {
       const cfgMap = {};
       cfgRes.data.forEach(item => { cfgMap[item.key] = item.value; });
@@ -761,6 +760,51 @@ function renderAdminTeamsGrid() {
   }).join("");
 }
 
+/* Banner inicial grande entre Hero e Lista de Bebidas */
+function updateHeroBannerPreview() {
+  const url = document.getElementById("heroBannerUrlInput")?.value.trim() || "";
+  const wrap = document.getElementById("heroBannerPreviewWrap");
+  const img = document.getElementById("heroBannerPreviewImg");
+  if (!wrap || !img) return;
+
+  if (!url) {
+    wrap.style.display = "none";
+    img.src = "";
+    return;
+  }
+  img.src = url;
+  wrap.style.display = "flex";
+}
+
+function handleHeroBannerUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const inputEl = document.getElementById("heroBannerUrlInput");
+    if (inputEl) inputEl.value = String(reader.result || "");
+    updateHeroBannerPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function clearHeroBanner() {
+  footerSettings.heroBannerImage = "";
+  footerSettings.heroBannerTitle = "";
+  footerSettings.heroBannerSubtitle = "";
+  const urlInput = document.getElementById("heroBannerUrlInput");
+  const fileInput = document.getElementById("heroBannerFileInput");
+  const titleInput = document.getElementById("heroBannerTitleInput");
+  const subInput = document.getElementById("heroBannerSubtitleInput");
+  if (urlInput) urlInput.value = "";
+  if (fileInput) fileInput.value = "";
+  if (titleInput) titleInput.value = "";
+  if (subInput) subInput.value = "";
+  await saveConfigKey("footerSettings", footerSettings);
+  renderFooterAndBanner();
+  updateHeroBannerPreview();
+}
+
 /* Prévias e uploads do Rodapé e Redes Sociais */
 function updateFooterBannerPreview() {
   const url = document.getElementById("footerBannerUrlInput")?.value.trim() || "";
@@ -933,8 +977,38 @@ async function saveSocialLinksSettings() {
   alert("Redes sociais salvas com sucesso!");
 }
 
-/* Rodapé em azul médio, imagem das bebidas e logo P&B */
+/* Banner inicial, Rodapé em azul médio, imagem das bebidas e logo P&B */
 function renderFooterAndBanner() {
+  const promoSection = document.getElementById("promoHeroSection");
+  const promoImg = document.getElementById("promoHeroImg");
+  const promoCaptionWrap = document.getElementById("promoHeroCaptionWrap");
+  const promoTitleEl = document.getElementById("promoHeroTitle");
+  const promoSubtitleEl = document.getElementById("promoHeroSubtitle");
+
+  const activeHeroSrc = String(footerSettings.heroBannerImage || "").trim();
+  if (promoSection && promoImg) {
+    if (activeHeroSrc) {
+      promoSection.style.display = "block";
+      promoImg.src = activeHeroSrc;
+      promoImg.onerror = () => { promoSection.style.display = "none"; };
+
+      const hasHeroTitle = Boolean(String(footerSettings.heroBannerTitle || "").trim());
+      const hasHeroSub = Boolean(String(footerSettings.heroBannerSubtitle || "").trim());
+      if (promoCaptionWrap && promoTitleEl && promoSubtitleEl) {
+        if (hasHeroTitle || hasHeroSub) {
+          promoCaptionWrap.style.display = "block";
+          promoTitleEl.textContent = footerSettings.heroBannerTitle || "";
+          promoSubtitleEl.textContent = footerSettings.heroBannerSubtitle || "";
+        } else {
+          promoCaptionWrap.style.display = "none";
+        }
+      }
+    } else {
+      promoSection.style.display = "none";
+      promoImg.src = "";
+    }
+  }
+
   const bannerSection = document.getElementById("footerBannerSection");
   const bannerImg = document.getElementById("footerBannerImg");
   const captionWrap = document.getElementById("footerBannerCaptionWrap");
@@ -980,6 +1054,10 @@ function renderFooterAndBanner() {
 }
 
 function populateFooterAdminInputs() {
+  document.getElementById("heroBannerUrlInput").value = footerSettings.heroBannerImage || "";
+  document.getElementById("heroBannerTitleInput").value = footerSettings.heroBannerTitle || "";
+  document.getElementById("heroBannerSubtitleInput").value = footerSettings.heroBannerSubtitle || "";
+
   document.getElementById("footerBannerUrlInput").value = footerSettings.bannerImage || "";
   document.getElementById("footerBannerTitleInput").value = footerSettings.bannerTitle || "";
   document.getElementById("footerBannerSubtitleInput").value = footerSettings.bannerSubtitle || "";
@@ -1011,6 +1089,7 @@ function populateFooterAdminInputs() {
   document.getElementById("couponBannerTitleInput").value = couponBanner.title || "";
   document.getElementById("couponBannerSubInput").value = couponBanner.subtitle || "";
   updateCouponBannerPreview();
+  updateHeroBannerPreview();
   updateFooterBannerPreview();
   updateFooterBwPreview();
   updateSocialPreviews();
@@ -1042,6 +1121,9 @@ async function resetFooterBannerToDefault() {
 
 async function saveFooterSettings() {
   footerSettings = {
+    heroBannerImage: document.getElementById("heroBannerUrlInput").value.trim(),
+    heroBannerTitle: document.getElementById("heroBannerTitleInput").value.trim(),
+    heroBannerSubtitle: document.getElementById("heroBannerSubtitleInput").value.trim(),
     bannerImage: document.getElementById("footerBannerUrlInput").value.trim() || DEFAULT_DRINKS_BANNER_SRC,
     bannerTitle: document.getElementById("footerBannerTitleInput").value.trim(),
     bannerSubtitle: document.getElementById("footerBannerSubtitleInput").value.trim(),
@@ -1060,7 +1142,7 @@ async function saveFooterSettings() {
   };
   await saveConfigKey("footerSettings", footerSettings);
   renderFooterAndBanner();
-  alert("Informações do rodapé e links salvos com sucesso!");
+  alert("Configurações do banner e do rodapé salvas com sucesso!");
 }
 
 function openFooterInfoModal(sectionKey) {

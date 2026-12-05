@@ -44,6 +44,17 @@
       </div>
     </section>
 
+    <!-- BANNER PROMOCIONAL GRANDE ENTRE PEÇA SUA BEBIDA E A FAIXA / LISTA DE BEBIDAS -->
+    <section class="promo-hero-section" id="promoHeroSection" style="display: none;" aria-label="Banner promocional em destaque">
+      <div class="promo-banner-frame">
+        <img id="promoHeroImg" alt="Destaque Plácido Bebidas" />
+        <div class="promo-banner-caption" id="promoHeroCaptionWrap" style="display: none;">
+          <strong id="promoHeroTitle"></strong>
+          <span id="promoHeroSubtitle"></span>
+        </div>
+      </div>
+    </section>
+
     <!-- FAIXA DE AVISOS + BANNER CONDICIONAL DE CUPOM -->
     <section class="highlights-strip" id="highlightsStrip" aria-label="Destaques e avisos da loja">
       <article class="highlight-banner">
@@ -381,7 +392,7 @@
           <div class="admin-header">
             <div>
               <h3>Pedidos Recebidos</h3>
-              <small class="muted-text">Histórico salvo localmente neste navegador (inclui cupom, time e desconto do time)</small>
+              <small class="muted-text">Histórico salvo no banco de dados (inclui cupom, time e desconto do time)</small>
             </div>
           </div>
           <div class="orders-list" id="ordersList"></div>
@@ -676,6 +687,44 @@
         <div class="admin-card">
           <div class="admin-header">
             <div>
+              <h3>Banner Grande na Tela Inicial (Entre "Peça sua bebida" e a Lista de Bebidas)</h3>
+              <small class="muted-text">Exibido logo abaixo do topo inicial na loja; se deixar a imagem vazia, fica oculto</small>
+            </div>
+          </div>
+
+          <div class="footer-admin-grid">
+            <div class="field">
+              <label for="heroBannerUrlInput">Link do banner inicial (URL ou Base64)</label>
+              <input type="text" id="heroBannerUrlInput" placeholder="https://exemplo.com/banner-inicial.jpg" oninput="updateHeroBannerPreview()" />
+            </div>
+            <div class="field">
+              <label for="heroBannerFileInput">Enviar imagem do dispositivo</label>
+              <input type="file" id="heroBannerFileInput" accept="image/*" onchange="handleHeroBannerUpload(event)" />
+            </div>
+            <div class="field">
+              <label for="heroBannerTitleInput">Título sobre o banner inicial (opcional)</label>
+              <input type="text" id="heroBannerTitleInput" placeholder="Ex: Sextou com cerveja trincando!" />
+            </div>
+            <div class="field">
+              <label for="heroBannerSubtitleInput">Subtítulo sobre o banner inicial (opcional)</label>
+              <input type="text" id="heroBannerSubtitleInput" placeholder="Ex: Peça agora e receba rapidinho" />
+            </div>
+          </div>
+
+          <div class="subcat-preview-strip" id="heroBannerPreviewWrap" style="display: none; margin-top: 12px;">
+            <small class="muted-text">Prévia do banner inicial:</small>
+            <img id="heroBannerPreviewImg" alt="Prévia do banner inicial" />
+          </div>
+
+          <div class="form-actions" style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary" onclick="saveFooterSettings()">Salvar Banner Inicial</button>
+            <button type="button" class="btn" onclick="clearHeroBanner()">Ocultar / Limpar Banner Inicial</button>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-header">
+            <div>
               <h3>Imagem Grande das Bebidas no Rodapé</h3>
               <small class="muted-text">Troque quando quiser por arquivo do dispositivo, URL ou restaure o padrão</small>
             </div>
@@ -726,7 +775,7 @@
             </div>
             <div class="field">
               <label for="footerBwLogoUrlInput">Logo P&amp;B do rodapé (URL ou Base64 — opcional)</label>
-              <input type="text" id="footerBwLogoUrlInput" placeholder="Deixe vazio para usar a logo principal em P&B" oninput="updateFooterBwPreview()" />
+              <input type="text" id="footerBwLogoUrlInput" placeholder="Deixe vazio para usar a logo principal em P&amp;B" oninput="updateFooterBwPreview()" />
             </div>
             <div class="field">
               <label for="footerBwLogoFileInput">Enviar imagem para a logo P&amp;B do rodapé</label>
@@ -889,7 +938,8 @@
       </div>
     </div>
   </section>
-<!-- Biblioteca oficial do Supabase -->
+
+  <!-- Biblioteca oficial do Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
