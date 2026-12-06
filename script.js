@@ -83,7 +83,7 @@ const BEER_SUBCATEGORIES = [
   "Lokal", "Michelob", "Original", "Pepsi", "Petra", "Red Bull", "Skol Beats",
   "Soda", "Stella Artois", "Tnt", "Tônica", "Smirnoff", "51", "Coca Cola",
   "Eisenbahn", "Amstel", "Kaiser", "Devassa", "Glacial", "Schin", "Bavaria",
-  "Fanta", "Monster", "Schweppes"
+  "Fanta", "Monster", "Schweppes" 
 ];
 
 const DEFAULT_SUBCATEGORIES = {
