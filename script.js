@@ -78,7 +78,7 @@ const CATEGORIES = [
 ];
 
 const BEER_SUBCATEGORIES = [
-  "Brahama", "Skol", "Spaten", "Antarctica", "Budweiser", "Cabaré", "Cacildis",
+  "Brahma", "Skol", "Spaten", "Antarctica", "Budweiser", "Cabaré", "Cacildis",
   "Corona", "Crystal", "Gatorade", "Guaraná Antarctica", "H2O", "IT", "Itaipava",
   "Lokal", "Michelob", "Original", "Pepsi", "Petra", "Red Bull", "Skol Beats",
   "Soda", "Stella Artois", "Tnt", "Tônica", "Smirnoff", "51", "Coca Cola",
